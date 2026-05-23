@@ -7,14 +7,12 @@
     <link rel="stylesheet" href="style.css">
     
     <style>
-        /* Making the human astronauts larger and upside down for zero-G */
         .crew-figure {
             font-size: 80px; 
             transform: rotate(180deg); 
             filter: drop-shadow(0 0 10px #66fcf1); 
         }
         
-        /* Specific IDs to adjust their starting positions */
         #cmdr { bottom: 100px; left: 10%; }
         #sci { bottom: 120px; right: 10%; }
     </style>
@@ -30,13 +28,11 @@
     </div>
 
     <div class="iss-room" id="room">
-        
         <div class="iss-window">
             <span class="window-view">🌍✨</span>
         </div>
 
         <div id="cmdr" class="crew-member crew-figure">👨‍🚀</div>
-
         <div id="sci" class="crew-member crew-figure">👩‍🚀</div>
 
         <div id="dino-astro" class="floating-crew dino-astro" style="top: 30%; left: 45%;">🦖</div>
@@ -63,21 +59,17 @@
         const messageDisplay = document.getElementById('message');
         
         let currentDraggedObject = null;
-        let isTouching = false; 
 
-        // =========================================
-        // 1. SETUP: FIND EXISTING ITEMS & CREATE FOOD
-        // =========================================
-
+        // 1. SETUP
         function setupDraggables() {
-            const allDraggables = document.querySelectorAll('.floating-tool, .crew-member');
+            // UPDATED: Now includes the #dino-astro ID so he can be grabbed!
+            const allDraggables = document.querySelectorAll('.floating-tool, .crew-member, #dino-astro');
             allDraggables.forEach(item => {
                 item.style.cursor = 'grab';
                 addDragListeners(item);
             });
         }
 
-        // Creates an apple for the Dino
         function spawnApple() {
             let newApple = document.createElement('div');
             newApple.innerText = '🍎';
@@ -91,7 +83,6 @@
             room.appendChild(newApple);
         }
 
-        // Creates a pizza for the Astronauts
         function spawnPizza() {
             let newPizza = document.createElement('div');
             newPizza.innerText = '🍕';
@@ -110,9 +101,7 @@
             item.addEventListener('touchstart', startDrag, {passive: false});
         }
 
-        // =========================================
-        // 2. GENERIC DRAGGING LOGIC 
-        // =========================================
+        // 2. DRAGGING LOGIC
         function startDrag(e) {
             currentDraggedObject = e.target;
             
@@ -124,8 +113,6 @@
             currentDraggedObject.style.cursor = 'grabbing';
             currentDraggedObject.style.animation = 'none'; 
             currentDraggedObject.style.position = 'fixed'; 
-            
-            isTouching = e.type === 'touchstart';
         }
 
         function drag(e) {
@@ -140,128 +127,9 @@
             currentDraggedObject.style.right = 'auto'; 
             currentDraggedObject.style.bottom = 'auto';
 
-            // Check if we are holding dino food or human food!
+            // Check collisions depending on what we are holding
             if (currentDraggedObject.classList.contains('edible-dino')) {
-                checkDinoCollision(currentDraggedObject);
-            } else if (currentDraggedObject.classList.contains('edible-human')) {
-                checkAstronautCollision(currentDraggedObject);
-            }
-        }
-
-        function endDrag() {
-            if (currentDraggedObject) {
-                if(currentDraggedObject.classList.contains('crew-member')){
-                     currentDraggedObject.style.position = 'absolute';
-                }
-                
-                currentDraggedObject.style.zIndex = 4;
-                currentDraggedObject.style.cursor = 'grab';
-                currentDraggedObject = null;
-            }
-        }
-
-        // =========================================
-        // 3. COLLISION DETECTION (Eating Logic)
-        // =========================================
-        
-        // --- DINO EATING APPLES ---
-        function checkDinoCollision(snack) {
-            const snackRect = snack.getBoundingClientRect();
-            const dinoRect = dino.getBoundingClientRect();
-
-            if (
-                snackRect.left < dinoRect.right && snackRect.right > dinoRect.left &&
-                snackRect.top < dinoRect.bottom && snackRect.bottom > dinoRect.top
-            ) {
-                eatSnackDino(snack);
-            }
-        }
-
-        function eatSnackDino(snack) {
-            snack.remove();
-            currentDraggedObject = null;
-            
-            dino.style.transform = 'scale(2.5) rotate(360deg)';
-            dino.style.transition = 'transform 0.5s ease-in-out';
-            
-            messageDisplay.innerText = "CHOMP! BURP! The Dino loves apples! 🦖🍎💨";
-            messageDisplay.style.fontSize = "30px";
-            
-            document.body.style.backgroundColor = '#1a9e3e'; 
-            
-            setTimeout(() => {
-                document.body.style.backgroundColor = '#0b0c10';
-                dino.style.transform = 'scale(1) rotate(0deg)';
-                messageDisplay.innerText = "Drag the apple to the Dino, or the pizza to the astronauts!";
-                messageDisplay.style.fontSize = "16px";
-            }, 800);
-
-            setTimeout(spawnApple, 1200);
-        }
-
-        // --- ASTRONAUTS EATING PIZZA ---
-        function checkAstronautCollision(pizza) {
-            const pizzaRect = pizza.getBoundingClientRect();
-            const cmdrRect = cmdr.getBoundingClientRect();
-            const sciRect = sci.getBoundingClientRect();
-
-            // Check Commander
-            if (
-                pizzaRect.left < cmdrRect.right && pizzaRect.right > cmdrRect.left &&
-                pizzaRect.top < cmdrRect.bottom && pizzaRect.bottom > cmdrRect.top
-            ) {
-                eatSnackAstronaut(pizza, cmdr, "Commander");
+                checkFoodToPersonCollision(currentDraggedObject, dino, eatSnackDino);
             } 
-            // Check Scientist
-            else if (
-                pizzaRect.left < sciRect.right && pizzaRect.right > sciRect.left &&
-                pizzaRect.top < sciRect.bottom && pizzaRect.bottom > sciRect.top
-            ) {
-                eatSnackAstronaut(pizza, sci, "Scientist");
-            }
-        }
-
-        function eatSnackAstronaut(pizza, astronaut, name) {
-            pizza.remove();
-            currentDraggedObject = null;
-            
-            // Astronaut spins around to celebrate
-            astronaut.style.transform = 'scale(1.5) rotate(540deg)';
-            astronaut.style.transition = 'transform 0.5s ease-in-out';
-            
-            messageDisplay.innerText = name + " says: YUM! Zero-gravity pizza! 👨‍🚀🍕";
-            messageDisplay.style.fontSize = "30px";
-            
-            document.body.style.backgroundColor = '#2980b9'; // Flashes blue instead of green!
-            
-            setTimeout(() => {
-                document.body.style.backgroundColor = '#0b0c10';
-                astronaut.style.transform = 'rotate(180deg)'; // Goes back to floating upside down
-                messageDisplay.innerText = "Drag the apple to the Dino, or the pizza to the astronauts!";
-                messageDisplay.style.fontSize = "16px";
-            }, 800);
-
-            setTimeout(spawnPizza, 1200);
-        }
-
-        // =========================================
-        // 4. MAIN INIT 
-        // =========================================
-        
-        setupDraggables();
-        
-        spawnApple();
-        spawnApple();
-        spawnPizza(); // Start with one slice of pizza floating!
-        
-        document.addEventListener('mousemove', drag);
-        document.addEventListener('touchmove', drag, {passive: false});
-        
-        document.addEventListener('mouseup', endDrag);
-        document.addEventListener('touchend', endDrag);
-        
-        messageDisplay.innerText = "Drag the apple to the Dino, or the pizza to the astronauts!";
-
-    </script>
-</body>
-</html>
+            else if (currentDraggedObject.classList.contains('edible-human')) {
+                checkFoodToPersonCollision(currentDraggedObject, cmdr, (snack) => eatSnack
