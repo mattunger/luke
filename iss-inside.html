@@ -9,7 +9,7 @@
 <body>
     <div class="container">
         <h1>🔬 Inside the ISS 💻</h1>
-        <p>Welcome aboard! Watch out for floating objects in zero gravity!</p>
+        <p>Welcome aboard! Try dragging the apple to the space dino...</p>
         
         <a href="iss.html" class="nav-button">Go Outside the ISS</a>
         <a href="index.html" class="nav-button">Back to Mars</a>
@@ -23,11 +23,15 @@
         </div>
 
         <div class="floating-crew" style="top: 15%; left: 15%;" onclick="document.getElementById('message').innerText = 'Commander: Welcome aboard the station! 👨‍🚀'">👨‍🚀</div>
-        <div class="floating-crew dino-astro" style="top: 30%; right: 15%;" onclick="document.getElementById('message').innerText = 'Space Dino is trying to eat the floating apple! 🦖🍎'">🦖</div>
+        
+        <div id="dino-astro" class="floating-crew dino-astro" style="top: 30%; right: 15%;">🦖</div>
+        
         <div class="floating-crew" style="top: 50%; left: 25%;" onclick="document.getElementById('message').innerText = 'Scientist: Doing some zero-gravity experiments! 👩‍🚀'">👩‍🚀</div>
 
         <div class="floating-tool" style="top: 15%; right: 40%;">🔧</div>
-        <div class="floating-tool" style="top: 60%; left: 10%; animation-delay: 2s;">🍎</div>
+        
+        <div id="apple" class="floating-tool" style="top: 60%; left: 10%; animation-delay: 2s; cursor: grab;">🍎</div>
+        
         <div class="floating-tool" style="top: 40%; right: 35%; animation-delay: 1s;">📸</div>
         <div class="floating-tool" style="top: 20%; left: 45%; animation-delay: 3s;">🔬</div>
 
@@ -40,5 +44,91 @@
         </div>
     </div>
 
+    <script>
+        const apple = document.getElementById('apple');
+        const dino = document.getElementById('dino-astro');
+        let isDragging = false;
+        let appleEaten = false;
+
+        // Start dragging
+        function startDrag(e) {
+            if (appleEaten) return;
+            isDragging = true;
+            apple.style.animation = 'none'; // Stop zero-G spinning
+            apple.style.position = 'fixed'; // Let it follow the finger perfectly
+            apple.style.zIndex = 100; // Bring to front
+        }
+
+        // Handle the dragging movement
+        function drag(e) {
+            if (!isDragging) return;
+            e.preventDefault(); // Stops the iPad from scrolling while dragging
+
+            // Get finger or mouse coordinates
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            // Move apple to coordinate
+            apple.style.left = (clientX - 25) + 'px'; 
+            apple.style.top = (clientY - 25) + 'px';
+            apple.style.right = 'auto'; 
+
+            checkCollision();
+        }
+
+        // Stop dragging
+        function endDrag() {
+            isDragging = false;
+        }
+
+        // Check if the Apple is touching the Dino
+        function checkCollision() {
+            // Get the sizes and positions of both emojis
+            const appleRect = apple.getBoundingClientRect();
+            const dinoRect = dino.getBoundingClientRect();
+
+            // Math to see if their boxes overlap
+            if (
+                appleRect.left < dinoRect.right &&
+                appleRect.right > dinoRect.left &&
+                appleRect.top < dinoRect.bottom &&
+                appleRect.bottom > dinoRect.top
+            ) {
+                eatApple();
+            }
+        }
+
+        // THE EASTER EGG!
+        function eatApple() {
+            appleEaten = true;
+            isDragging = false;
+            
+            // Hide the apple
+            apple.style.display = 'none'; 
+            
+            // Make the Dino huge, spin, and change text
+            dino.style.transform = 'scale(2.5) rotate(360deg)';
+            dino.style.transition = 'transform 1s ease-in-out';
+            
+            document.getElementById('message').innerText = "CHOMP! BURP! The Space Dino loves zero-G apples! 🦖🍎💨";
+            document.getElementById('message').style.fontSize = "30px";
+            
+            // Flash the screen green!
+            document.body.style.backgroundColor = '#1a9e3e';
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#0b0c10';
+            }, 300);
+        }
+
+        // Add event listeners for Mouse (Computer)
+        apple.addEventListener('mousedown', startDrag);
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', endDrag);
+
+        // Add event listeners for Touch (iPad)
+        apple.addEventListener('touchstart', startDrag, {passive: false});
+        document.addEventListener('touchmove', drag, {passive: false});
+        document.addEventListener('touchend', endDrag);
+    </script>
 </body>
 </html>
