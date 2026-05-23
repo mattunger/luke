@@ -7,20 +7,26 @@
     <link rel="stylesheet" href="style.css">
     
     <style>
-        .crew-figure {
-            font-size: 80px; 
-            transform: rotate(180deg); 
-            filter: drop-shadow(0 0 10px #66fcf1); 
+        /* Custom styles just for this page to make characters big and clear */
+        .draggable {
+            position: absolute;
+            cursor: grab;
+            z-index: 5;
+            user-select: none; /* Prevents text highlighting while dragging */
         }
-        
-        #cmdr { bottom: 100px; left: 10%; }
-        #sci { bottom: 120px; right: 10%; }
+        .astronaut-large {
+            font-size: 80px;
+            filter: drop-shadow(0 0 10px #66fcf1);
+        }
+        .dino-large {
+            font-size: 80px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>🔬 Inside the ISS 💻</h1>
-        <p>Everything floats in zero-G! Grab and drag any item or person...</p>
+        <p>Everything floats! Grab and drag ANY item, dinosaur, or astronaut around!</p>
         
         <a href="iss.html" class="nav-button">Go Outside the ISS</a>
         <a href="index.html" class="nav-button">Back to Mars</a>
@@ -28,19 +34,20 @@
     </div>
 
     <div class="iss-room" id="room">
+        
         <div class="iss-window">
             <span class="window-view">🌍✨</span>
         </div>
 
-        <div id="cmdr" class="crew-member crew-figure">👨‍🚀</div>
-        <div id="sci" class="crew-member crew-figure">👩‍🚀</div>
+        <div id="cmdr" class="draggable astronaut-large" style="bottom: 100px; left: 10%;">👨‍🚀</div>
+        <div id="sci" class="draggable astronaut-large" style="bottom: 120px; right: 10%;">👩‍🚀</div>
 
-        <div id="dino-astro" class="floating-crew dino-astro" style="top: 30%; left: 45%;">🦖</div>
+        <div id="dino-astro" class="draggable dino-large" style="top: 25%; left: 40%;">Rex 🦖</div>
 
-        <div class="floating-tool" style="top: 15%; right: 40%;">🔧</div>
-        <div class="floating-tool" style="top: 40%; right: 35%; animation-delay: 1s;">📸</div>
-        <div class="floating-tool" style="top: 20%; left: 25%; animation-delay: 3s;">🔬</div>
-        <div class="floating-tool" style="top: 60%; right: 45%; animation-delay: 2.5s;">🧪</div>
+        <div class="draggable floating-tool" style="top: 15%; right: 20%;">🔧</div>
+        <div class="draggable floating-tool" style="top: 40%; right: 35%; animation-delay: 1s;">📸</div>
+        <div class="draggable floating-tool" style="top: 20%; left: 25%; animation-delay: 3s;">🔬</div>
+        <div class="draggable floating-tool" style="top: 55%; left: 15%; animation-delay: 2.5s;">🧪</div>
 
         <div class="control-panels">
             <span>🕹️</span>
@@ -52,48 +59,48 @@
     </div>
 
     <script>
-        const dino = document.getElementById('dino-astro');
+        const room = document.getElementById('room');
         const cmdr = document.getElementById('cmdr');
         const sci = document.getElementById('sci');
-        const room = document.getElementById('room');
+        const dino = document.getElementById('dino-astro');
         const messageDisplay = document.getElementById('message');
         
         let currentDraggedObject = null;
 
-        // 1. SETUP
-        function setupDraggables() {
-            // UPDATED: Now includes the #dino-astro ID so he can be grabbed!
-            const allDraggables = document.querySelectorAll('.floating-tool, .crew-member, #dino-astro');
-            allDraggables.forEach(item => {
-                item.style.cursor = 'grab';
-                addDragListeners(item);
-            });
-        }
-
+        // =========================================
+        // 1. FOOD SPAWNERS
+        // =========================================
         function spawnApple() {
-            let newApple = document.createElement('div');
-            newApple.innerText = '🍎';
-            newApple.className = 'floating-tool edible-dino'; 
-            newApple.style.cursor = 'grab';
-            newApple.style.top = (20 + Math.random() * 40) + '%';
-            newApple.style.left = (10 + Math.random() * 60) + '%';
-            newApple.style.animationDelay = (Math.random() * 3) + 's';
-
-            addDragListeners(newApple);
-            room.appendChild(newApple);
+            let apple = document.createElement('div');
+            apple.innerText = '🍎';
+            apple.className = 'draggable floating-tool edible-dino';
+            apple.style.top = (20 + Math.random() * 30) + '%';
+            apple.style.left = (20 + Math.random() * 50) + '%';
+            apple.style.animationDelay = (Math.random() * 2) + 's';
+            
+            addDragListeners(apple);
+            room.appendChild(apple);
         }
 
         function spawnPizza() {
-            let newPizza = document.createElement('div');
-            newPizza.innerText = '🍕';
-            newPizza.className = 'floating-tool edible-human'; 
-            newPizza.style.cursor = 'grab';
-            newPizza.style.top = (30 + Math.random() * 30) + '%';
-            newPizza.style.left = (20 + Math.random() * 50) + '%';
-            newPizza.style.animationDelay = (Math.random() * 3) + 's';
+            let pizza = document.createElement('div');
+            pizza.innerText = '🍕';
+            pizza.className = 'draggable floating-tool edible-human';
+            pizza.style.top = (30 + Math.random() * 30) + '%';
+            pizza.style.left = (20 + Math.random() * 50) + '%';
+            pizza.style.animationDelay = (Math.random() * 2) + 's';
+            
+            addDragListeners(pizza);
+            room.appendChild(pizza);
+        }
 
-            addDragListeners(newPizza);
-            room.appendChild(newPizza);
+        // =========================================
+        // 2. DRAG AND DROP CORE LOGIC
+        // =========================================
+        function setupDraggables() {
+            document.querySelectorAll('.draggable').forEach(item => {
+                addDragListeners(item);
+            });
         }
 
         function addDragListeners(item) {
@@ -101,35 +108,144 @@
             item.addEventListener('touchstart', startDrag, {passive: false});
         }
 
-        // 2. DRAGGING LOGIC
         function startDrag(e) {
             currentDraggedObject = e.target;
-            
-            if (currentDraggedObject.className === '' && (currentDraggedObject.parentNode.id === 'cmdr' || currentDraggedObject.parentNode.id === 'sci')) {
-                currentDraggedObject = currentDraggedObject.parentNode;
-            }
-
-            currentDraggedObject.style.zIndex = 100; 
+            currentDraggedObject.style.zIndex = 100;
             currentDraggedObject.style.cursor = 'grabbing';
-            currentDraggedObject.style.animation = 'none'; 
-            currentDraggedObject.style.position = 'fixed'; 
+            currentDraggedObject.style.animation = 'none'; // Stop floating effects while holding
         }
 
         function drag(e) {
             if (!currentDraggedObject) return;
-            if (e.type === 'touchmove') e.preventDefault(); 
+            if (e.type === 'touchmove') e.preventDefault(); // Stop iPad scrolling
 
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            // Get mouse/finger coordinates
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
-            currentDraggedObject.style.left = (clientX - 25) + 'px'; 
-            currentDraggedObject.style.top = (clientY - 25) + 'px';
-            currentDraggedObject.style.right = 'auto'; 
+            // Calculate position inside the station container
+            let roomRect = room.getBoundingClientRect();
+            let x = clientX - roomRect.left - 35; // Centers the item on cursor
+            let y = clientY - roomRect.top - 35;
+
+            // Move the item
+            currentDraggedObject.style.left = x + 'px';
+            currentDraggedObject.style.top = y + 'px';
             currentDraggedObject.style.bottom = 'auto';
+            currentDraggedObject.style.right = 'auto';
 
-            // Check collisions depending on what we are holding
-            if (currentDraggedObject.classList.contains('edible-dino')) {
-                checkFoodToPersonCollision(currentDraggedObject, dino, eatSnackDino);
-            } 
-            else if (currentDraggedObject.classList.contains('edible-human')) {
-                checkFoodToPersonCollision(currentDraggedObject, cmdr, (snack) => eatSnack
+            // Check if anything is hitting food right now
+            checkAllCollisions();
+        }
+
+        function endDrag() {
+            if (currentDraggedObject) {
+                currentDraggedObject.style.zIndex = 5;
+                currentDraggedObject.style.cursor = 'grab';
+                currentDraggedObject = null;
+            }
+        }
+
+        // =========================================
+        // 3. COLLISION ENGINE (Who eats what?)
+        // =========================================
+        function checkAllCollisions() {
+            const apples = document.querySelectorAll('.edible-dino');
+            const pizzas = document.querySelectorAll('.edible-human');
+
+            // Check if any Apple touches the Dino
+            apples.forEach(apple => {
+                if (isOverlapping(apple, dino)) {
+                    eatApple(apple);
+                }
+            });
+
+            // Check if any Pizza touches the Astronauts
+            pizzas.forEach(pizza => {
+                if (isOverlapping(pizza, cmdr)) {
+                    eatPizza(pizza, cmdr, "Commander");
+                } else if (isOverlapping(pizza, sci)) {
+                    eatPizza(pizza, sci, "Scientist");
+                }
+            });
+        }
+
+        // Helper math to see if two emojis hit each other
+        function isOverlapping(el1, el2) {
+            if (!el1 || !el2) return false;
+            const r1 = el1.getBoundingClientRect();
+            const r2 = el2.getBoundingClientRect();
+
+            return !(r1.right < r2.left || 
+                     r1.left > r2.right || 
+                     r1.bottom < r2.top || 
+                     r1.top > r2.bottom);
+        }
+
+        // =========================================
+        // 4. EASTER EGGS
+        // =========================================
+        function eatApple(apple) {
+            apple.remove();
+            if (currentDraggedObject === apple) currentDraggedObject = null;
+
+            dino.style.transform = 'scale(2) rotate(360deg)';
+            dino.style.transition = 'transform 0.5s ease-in-out';
+            
+            messageDisplay.innerText = "CHOMP! BURP! The Dino ate an apple! 🦖🍎💨";
+            messageDisplay.style.fontSize = "26px";
+            document.body.style.backgroundColor = '#1a9e3e'; // Flash green
+
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#0b0c10';
+                dino.style.transform = 'scale(1) rotate(0deg)';
+                resetMessage();
+            }, 800);
+
+            setTimeout(spawnApple, 1200);
+        }
+
+        function eatPizza(pizza, astronaut, name) {
+            pizza.remove();
+            if (currentDraggedObject === pizza) currentDraggedObject = null;
+
+            astronaut.style.transform = 'scale(1.5) rotate(360deg)';
+            astronaut.style.transition = 'transform 0.5s ease-in-out';
+            
+            messageDisplay.innerText = name + " says: YUM! Space Pizza Party! 👨‍🚀🍕";
+            messageDisplay.style.fontSize = "26px";
+            document.body.style.backgroundColor = '#2980b9'; // Flash blue
+
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#0b0c10';
+                astronaut.style.transform = 'scale(1) rotate(0deg)';
+                resetMessage();
+            }, 800);
+
+            setTimeout(spawnPizza, 1200);
+        }
+
+        function resetMessage() {
+            messageDisplay.innerText = "Drag the apple to the Dino, or the pizza to the astronauts!";
+            messageDisplay.style.fontSize = "16px";
+        }
+
+        // =========================================
+        // 5. STARTUP
+        // =========================================
+        setupDraggables();
+        spawnApple();
+        spawnApple();
+        spawnPizza();
+        spawnPizza();
+
+        // Global mouse/touch tracking
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('touchmove', drag, {passive: false});
+        document.addEventListener('mouseup', endDrag);
+        document.addEventListener('touchend', endDrag);
+
+        resetMessage();
+    </script>
+</body>
+</html>
