@@ -3,7 +3,6 @@
    ========================================= */
 body {
     background-color: #0b0c10;
-    /* This creates the starry space background using radial gradients */
     background-image: 
         radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
         radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
@@ -16,10 +15,13 @@ body {
     text-align: center;
     margin: 0;
     padding: 20px;
-    height: 100vh;
+    
+    /* UPDATED: Fixes the iPad cutoff by allowing scrolling */
+    min-height: 100vh; 
     display: flex;
     flex-direction: column;
-    overflow: hidden; /* Keeps rockets from stretching the screen */
+    overflow-x: hidden; /* Keeps rockets from stretching the sides */
+    overflow-y: auto;   /* Allows scrolling up and down on iPads */
 }
 
 .container {
