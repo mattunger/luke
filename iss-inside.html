@@ -9,12 +9,12 @@
     <style>
         /* Making the human astronauts larger and upside down for zero-G */
         .crew-figure {
-            font-size: 80px; /* Makes them big enough to feel like full people */
-            transform: rotate(180deg); /* Fully upside down! */
-            filter: drop-shadow(0 0 10px #66fcf1); /* Cool sci-fi glow */
+            font-size: 80px; 
+            transform: rotate(180deg); 
+            filter: drop-shadow(0 0 10px #66fcf1); 
         }
         
-        /* Specific IDs to adjust their starting positions slightly */
+        /* Specific IDs to adjust their starting positions */
         #cmdr { bottom: 100px; left: 10%; }
         #sci { bottom: 120px; right: 10%; }
     </style>
@@ -44,8 +44,6 @@
         <div class="floating-tool" style="top: 15%; right: 40%;">🔧</div>
         <div class="floating-tool" style="top: 40%; right: 35%; animation-delay: 1s;">📸</div>
         <div class="floating-tool" style="top: 20%; left: 25%; animation-delay: 3s;">🔬</div>
-        
-        <div class="floating-tool" style="bottom: 150px; left: 45%; animation-delay: 0.5s;">🍕</div>
         <div class="floating-tool" style="top: 60%; right: 45%; animation-delay: 2.5s;">🧪</div>
 
         <div class="control-panels">
@@ -59,35 +57,32 @@
 
     <script>
         const dino = document.getElementById('dino-astro');
+        const cmdr = document.getElementById('cmdr');
+        const sci = document.getElementById('sci');
         const room = document.getElementById('room');
         const messageDisplay = document.getElementById('message');
         
         let currentDraggedObject = null;
-        let isTouching = false; // To handle both touch and mouse
+        let isTouching = false; 
 
         // =========================================
-        // 1. SETUP: FIND EXISTING ITEMS & CREATE APPLES
+        // 1. SETUP: FIND EXISTING ITEMS & CREATE FOOD
         // =========================================
 
-        // Find all initial tools and crew in the HTML
         function setupDraggables() {
             const allDraggables = document.querySelectorAll('.floating-tool, .crew-member');
-            
             allDraggables.forEach(item => {
-                // Prepare styles and add listeners
                 item.style.cursor = 'grab';
                 addDragListeners(item);
             });
         }
 
-        // Create new apples (same logic as before)
+        // Creates an apple for the Dino
         function spawnApple() {
             let newApple = document.createElement('div');
             newApple.innerText = '🍎';
-            newApple.className = 'floating-tool edible'; // 'edible' is our secret marker!
+            newApple.className = 'floating-tool edible-dino'; 
             newApple.style.cursor = 'grab';
-            
-            // Random start position
             newApple.style.top = (20 + Math.random() * 40) + '%';
             newApple.style.left = (10 + Math.random() * 60) + '%';
             newApple.style.animationDelay = (Math.random() * 3) + 's';
@@ -96,29 +91,38 @@
             room.appendChild(newApple);
         }
 
-        // Generic function to attach listeners to ANY item
+        // Creates a pizza for the Astronauts
+        function spawnPizza() {
+            let newPizza = document.createElement('div');
+            newPizza.innerText = '🍕';
+            newPizza.className = 'floating-tool edible-human'; 
+            newPizza.style.cursor = 'grab';
+            newPizza.style.top = (30 + Math.random() * 30) + '%';
+            newPizza.style.left = (20 + Math.random() * 50) + '%';
+            newPizza.style.animationDelay = (Math.random() * 3) + 's';
+
+            addDragListeners(newPizza);
+            room.appendChild(newPizza);
+        }
+
         function addDragListeners(item) {
             item.addEventListener('mousedown', startDrag);
             item.addEventListener('touchstart', startDrag, {passive: false});
         }
 
         // =========================================
-        // 2. GENERIC DRAGGING LOGIC (Works on all items)
+        // 2. GENERIC DRAGGING LOGIC 
         // =========================================
         function startDrag(e) {
             currentDraggedObject = e.target;
             
-            // If we are touching a nested text element, grab the parent div instead
-            if (currentDraggedObject.className === '' && currentDraggedObject.parentNode.id === 'cmdr' || currentDraggedObject.parentNode.id === 'sci') {
+            if (currentDraggedObject.className === '' && (currentDraggedObject.parentNode.id === 'cmdr' || currentDraggedObject.parentNode.id === 'sci')) {
                 currentDraggedObject = currentDraggedObject.parentNode;
             }
 
-            // Bring to front, stop the infinite zero-G bobbing animation
             currentDraggedObject.style.zIndex = 100; 
             currentDraggedObject.style.cursor = 'grabbing';
             currentDraggedObject.style.animation = 'none'; 
-            
-            // Position fixed lets it track the mouse/finger perfectly
             currentDraggedObject.style.position = 'fixed'; 
             
             isTouching = e.type === 'touchstart';
@@ -126,29 +130,26 @@
 
         function drag(e) {
             if (!currentDraggedObject) return;
-            
-            // Prevents scrolling while moving an item
             if (e.type === 'touchmove') e.preventDefault(); 
 
-            // Get standard coordinates regardless of touch vs mouse
             const clientX = e.touches ? e.touches[0].clientX : e.clientX;
             const clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
-            // Update the object's position (25px offset centers it on the cursor)
             currentDraggedObject.style.left = (clientX - 25) + 'px'; 
             currentDraggedObject.style.top = (clientY - 25) + 'px';
             currentDraggedObject.style.right = 'auto'; 
             currentDraggedObject.style.bottom = 'auto';
 
-            // Only check collisions if the object has the 'edible' class
-            if (currentDraggedObject.classList.contains('edible')) {
+            // Check if we are holding dino food or human food!
+            if (currentDraggedObject.classList.contains('edible-dino')) {
                 checkDinoCollision(currentDraggedObject);
+            } else if (currentDraggedObject.classList.contains('edible-human')) {
+                checkAstronautCollision(currentDraggedObject);
             }
         }
 
         function endDrag() {
             if (currentDraggedObject) {
-                // If it's a person, remove the 'fixed' positioning, but tools can stay floating
                 if(currentDraggedObject.classList.contains('crew-member')){
                      currentDraggedObject.style.position = 'absolute';
                 }
@@ -160,68 +161,106 @@
         }
 
         // =========================================
-        // 3. COLLISION DETECTION (Dino Eating)
+        // 3. COLLISION DETECTION (Eating Logic)
         // =========================================
+        
+        // --- DINO EATING APPLES ---
         function checkDinoCollision(snack) {
             const snackRect = snack.getBoundingClientRect();
             const dinoRect = dino.getBoundingClientRect();
 
             if (
-                snackRect.left < dinoRect.right &&
-                snackRect.right > dinoRect.left &&
-                snackRect.top < dinoRect.bottom &&
-                snackRect.bottom > dinoRect.top
+                snackRect.left < dinoRect.right && snackRect.right > dinoRect.left &&
+                snackRect.top < dinoRect.bottom && snackRect.bottom > dinoRect.top
             ) {
-                eatSnack(snack);
+                eatSnackDino(snack);
             }
         }
 
-        function eatSnack(snack) {
-            // Remove the snack we were holding
+        function eatSnackDino(snack) {
             snack.remove();
             currentDraggedObject = null;
             
-            // Dino animation
             dino.style.transform = 'scale(2.5) rotate(360deg)';
             dino.style.transition = 'transform 0.5s ease-in-out';
             
-            messageDisplay.innerText = "CHOMP! BURP! 🦖💨";
+            messageDisplay.innerText = "CHOMP! BURP! The Dino loves apples! 🦖🍎💨";
             messageDisplay.style.fontSize = "30px";
             
-            document.body.style.backgroundColor = '#1a9e3e'; // Flash green
+            document.body.style.backgroundColor = '#1a9e3e'; 
             
-            // Reset state after a delay
             setTimeout(() => {
                 document.body.style.backgroundColor = '#0b0c10';
                 dino.style.transform = 'scale(1) rotate(0deg)';
-                messageDisplay.innerText = "Wow! Everyone is floating! Try grabbing and moving them around.";
+                messageDisplay.innerText = "Drag the apple to the Dino, or the pizza to the astronauts!";
                 messageDisplay.style.fontSize = "16px";
             }, 800);
 
-            // Replace the eaten apple with a new one
             setTimeout(spawnApple, 1200);
         }
 
+        // --- ASTRONAUTS EATING PIZZA ---
+        function checkAstronautCollision(pizza) {
+            const pizzaRect = pizza.getBoundingClientRect();
+            const cmdrRect = cmdr.getBoundingClientRect();
+            const sciRect = sci.getBoundingClientRect();
+
+            // Check Commander
+            if (
+                pizzaRect.left < cmdrRect.right && pizzaRect.right > cmdrRect.left &&
+                pizzaRect.top < cmdrRect.bottom && pizzaRect.bottom > cmdrRect.top
+            ) {
+                eatSnackAstronaut(pizza, cmdr, "Commander");
+            } 
+            // Check Scientist
+            else if (
+                pizzaRect.left < sciRect.right && pizzaRect.right > sciRect.left &&
+                pizzaRect.top < sciRect.bottom && pizzaRect.bottom > sciRect.top
+            ) {
+                eatSnackAstronaut(pizza, sci, "Scientist");
+            }
+        }
+
+        function eatSnackAstronaut(pizza, astronaut, name) {
+            pizza.remove();
+            currentDraggedObject = null;
+            
+            // Astronaut spins around to celebrate
+            astronaut.style.transform = 'scale(1.5) rotate(540deg)';
+            astronaut.style.transition = 'transform 0.5s ease-in-out';
+            
+            messageDisplay.innerText = name + " says: YUM! Zero-gravity pizza! 👨‍🚀🍕";
+            messageDisplay.style.fontSize = "30px";
+            
+            document.body.style.backgroundColor = '#2980b9'; // Flashes blue instead of green!
+            
+            setTimeout(() => {
+                document.body.style.backgroundColor = '#0b0c10';
+                astronaut.style.transform = 'rotate(180deg)'; // Goes back to floating upside down
+                messageDisplay.innerText = "Drag the apple to the Dino, or the pizza to the astronauts!";
+                messageDisplay.style.fontSize = "16px";
+            }, 800);
+
+            setTimeout(spawnPizza, 1200);
+        }
+
         // =========================================
-        // 4. MAIN INIT (The program starts here)
+        // 4. MAIN INIT 
         // =========================================
         
-        // 1. Prepare existing tools and crew
         setupDraggables();
         
-        // 2. Create initial apples
         spawnApple();
         spawnApple();
+        spawnPizza(); // Start with one slice of pizza floating!
         
-        // 3. Add global movement listeners to track the mouse/finger across the whole page
         document.addEventListener('mousemove', drag);
         document.addEventListener('touchmove', drag, {passive: false});
         
         document.addEventListener('mouseup', endDrag);
         document.addEventListener('touchend', endDrag);
         
-        // 4. Initial instructions message
-        messageDisplay.innerText = "Wow! Everyone is floating! Try grabbing and moving them around.";
+        messageDisplay.innerText = "Drag the apple to the Dino, or the pizza to the astronauts!";
 
     </script>
 </body>
