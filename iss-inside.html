@@ -22,15 +22,21 @@
             <span class="window-view">🌍✨</span>
         </div>
 
-        <div class="floating-crew" style="top: 15%; left: 15%;" onclick="document.getElementById('message').innerText = 'Commander: Welcome aboard the station! 👨‍🚀'">👨‍🚀</div>
-        
-        <div id="dino-astro" class="floating-crew dino-astro" style="top: 30%; right: 15%;">🦖</div>
-        
-        <div class="floating-crew" style="top: 50%; left: 25%;" onclick="document.getElementById('message').innerText = 'Scientist: Doing some zero-gravity experiments! 👩‍🚀'">👩‍🚀</div>
+        <div class="seated-crew" style="left: 15%;" onclick="document.getElementById('message').innerText = 'Commander: Strapped in and monitoring the systems! 👨‍🚀'">
+            <span class="seat">💺</span>
+            <span class="astro">👨‍🚀</span>
+        </div>
+
+        <div class="seated-crew" style="right: 15%;" onclick="document.getElementById('message').innerText = 'Scientist: Running tests from the console! 👩‍🚀'">
+            <span class="seat">💺</span>
+            <span class="astro">👩‍🚀</span>
+        </div>
+
+        <div id="dino-astro" class="floating-crew dino-astro" style="top: 30%; left: 45%;">🦖</div>
 
         <div class="floating-tool" style="top: 15%; right: 40%;">🔧</div>
         <div class="floating-tool" style="top: 40%; right: 35%; animation-delay: 1s;">📸</div>
-        <div class="floating-tool" style="top: 20%; left: 45%; animation-delay: 3s;">🔬</div>
+        <div class="floating-tool" style="top: 20%; left: 25%; animation-delay: 3s;">🔬</div>
 
         <div class="control-panels">
             <span>🕹️</span>
@@ -46,44 +52,38 @@
         const room = document.getElementById('room');
         let currentDraggedApple = null;
 
-        // 1. THIS FUNCTION CREATES NEW APPLES
         function spawnApple() {
             let newApple = document.createElement('div');
             newApple.innerText = '🍎';
             newApple.className = 'floating-tool';
             newApple.style.cursor = 'grab';
             
-            // Give it a random starting position inside the room
-            newApple.style.top = (20 + Math.random() * 50) + '%';
-            newApple.style.left = (10 + Math.random() * 50) + '%';
+            // Random start position
+            newApple.style.top = (20 + Math.random() * 40) + '%';
+            newApple.style.left = (10 + Math.random() * 60) + '%';
             newApple.style.animationDelay = (Math.random() * 3) + 's';
 
-            // Attach the drag listeners to this specific new apple
             newApple.addEventListener('mousedown', startDrag);
             newApple.addEventListener('touchstart', startDrag, {passive: false});
 
-            // Add the new apple to the room
             room.appendChild(newApple);
         }
 
-        // 2. DRAGGING LOGIC
         function startDrag(e) {
             currentDraggedApple = e.target;
-            currentDraggedApple.style.animation = 'none'; // Stop zero-G spinning
-            currentDraggedApple.style.position = 'fixed'; // Let it follow the finger perfectly
-            currentDraggedApple.style.zIndex = 100; // Bring to front
+            currentDraggedApple.style.animation = 'none'; 
+            currentDraggedApple.style.position = 'fixed'; 
+            currentDraggedApple.style.zIndex = 100; 
             currentDraggedApple.style.cursor = 'grabbing';
         }
 
         function drag(e) {
             if (!currentDraggedApple) return;
-            e.preventDefault(); // Stops the iPad from scrolling while dragging
+            e.preventDefault(); 
 
-            // Get finger or mouse coordinates
             let clientX = e.touches ? e.touches[0].clientX : e.clientX;
             let clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
-            // Move the apple we are currently holding to the coordinate
             currentDraggedApple.style.left = (clientX - 25) + 'px'; 
             currentDraggedApple.style.top = (clientY - 25) + 'px';
             currentDraggedApple.style.right = 'auto'; 
@@ -98,7 +98,6 @@
             }
         }
 
-        // 3. COLLISION DETECTION
         function checkCollision(apple) {
             const appleRect = apple.getBoundingClientRect();
             const dinoRect = dino.getBoundingClientRect();
@@ -113,39 +112,31 @@
             }
         }
 
-        // 4. THE EASTER EGG (EATING THE APPLE)
         function eatApple(apple) {
-            // Remove the exact apple we are holding
             apple.remove();
             currentDraggedApple = null;
             
-            // Make the Dino huge and spin
             dino.style.transform = 'scale(2.5) rotate(360deg)';
             dino.style.transition = 'transform 0.5s ease-in-out';
             
             document.getElementById('message').innerText = "CHOMP! BURP! 🦖🍎💨";
             document.getElementById('message').style.fontSize = "30px";
             
-            // Flash the screen green!
             document.body.style.backgroundColor = '#1a9e3e';
             
-            // Reset the screen color and shrink the dino back down after a half-second
             setTimeout(() => {
                 document.body.style.backgroundColor = '#0b0c10';
                 dino.style.transform = 'scale(1) rotate(0deg)';
             }, 500);
 
-            // MAGIC: Wait 1 second, then spawn a brand new apple!
             setTimeout(spawnApple, 1000);
         }
 
-        // Global Event Listeners for moving and dropping
         document.addEventListener('mousemove', drag);
         document.addEventListener('mouseup', endDrag);
         document.addEventListener('touchmove', drag, {passive: false});
         document.addEventListener('touchend', endDrag);
 
-        // WHEN THE PAGE LOADS: Spawn 3 apples to start!
         spawnApple();
         spawnApple();
         spawnApple();

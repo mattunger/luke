@@ -446,3 +446,34 @@ button:hover {
     75% { transform: translateY(40px) rotate(270deg); }
     100% { transform: translateY(0) rotate(360deg); }
 }
+
+/* --- SEATED ASTRONAUTS --- */
+.seated-crew {
+    position: absolute;
+    bottom: 80px; /* Rests right on top of the control panels */
+    width: 70px;
+    height: 90px;
+    cursor: pointer;
+    z-index: 5;
+    transition: transform 0.2s;
+}
+
+.seated-crew:hover {
+    transform: scale(1.1);
+}
+
+.seat {
+    font-size: 70px;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 1; /* Puts the seat behind the astronaut */
+}
+
+.astro {
+    font-size: 55px;
+    position: absolute;
+    bottom: 25px; /* Boosts the astronaut up so they sit ON the seat */
+    left: 5px;
+    z-index: 2; /* Puts the astronaut in front */
+}
