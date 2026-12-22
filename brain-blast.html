@@ -261,6 +261,161 @@
             margin: 4px;
         }
 
+        /* --- MATH PAPER (the notepad you can draw on) --- */
+        .paper {
+            position: relative;
+            height: clamp(300px, 44vh, 400px);
+            background-color: #fdfcf3;
+            /* Light blue graph-paper lines to help keep numbers lined up */
+            background-image:
+                linear-gradient(rgba(77, 171, 247, 0.25) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(77, 171, 247, 0.25) 1px, transparent 1px);
+            background-size: 28px 28px;
+            border: 4px solid #c5c6c7;
+            border-radius: 16px;
+            overflow: hidden;
+            text-align: left;
+            color: #1b2a41;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* The printed problem sits UNDER the drawing layer, so you can write right on it */
+        .paper-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 64px;
+            padding: 14px 10px 0 22px;
+            pointer-events: none;
+        }
+
+        #paper-prompt {
+            font-size: 23px;
+            font-weight: bold;
+            line-height: 1.35;
+        }
+
+        #paper-problem {
+            font-family: Arial, Helvetica, sans-serif;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* A stacked problem, like   47
+                                   + 26
+                                   ----   */
+        .stack {
+            display: inline-block;
+            margin: 34px 0 0 64px;
+            font-size: 54px;
+            line-height: 1.15;
+        }
+
+        /* Three numbers stacked up need a little less room each */
+        .stack.tall {
+            margin-top: 10px;
+            font-size: 46px;
+        }
+
+        .stack-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.55em;
+        }
+
+        .stack-row .num {
+            margin-left: auto;
+            letter-spacing: 0.14em;
+            margin-right: -0.14em;
+        }
+
+        .stack-line {
+            border-top: 5px solid #1b2a41;
+            margin-top: 4px;
+        }
+
+        /* A problem written across, like  23 + [ ] = 44 */
+        .number-line {
+            margin: 22px 0 0 10px;
+            font-size: 44px;
+        }
+
+        .blank {
+            display: inline-block;
+            width: 1.5em;
+            height: 1.2em;
+            border: 4px solid #1b2a41;
+            border-radius: 8px;
+            vertical-align: -0.24em;
+        }
+
+        #pad {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none; /* Drawing with a finger must not scroll the page */
+            cursor: crosshair;
+        }
+
+        #pad-hint {
+            position: absolute;
+            left: 22px;
+            bottom: 10px;
+            font-size: 15px;
+            color: rgba(27, 42, 65, 0.5);
+            pointer-events: none;
+        }
+
+        .pad-tools {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .game .tool-btn {
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            font-size: 24px;
+            border-radius: 50%;
+            border: 3px solid #c5c6c7;
+            background: #ffffff;
+        }
+
+        .game .tool-btn.on {
+            border-color: #ffb703;
+            background: #fff3c4;
+            box-shadow: 0 0 0 3px rgba(255, 183, 3, 0.45);
+        }
+
+        /* Math questions: paper on top, answers underneath... */
+        #question-area.math {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        #question-area.math .answers { grid-template-columns: repeat(4, 1fr); }
+        #question-area.math .answer-btn { min-height: 64px; font-size: 24px; }
+
+        /* ...or side by side when the screen is wide (an iPad turned sideways) */
+        @media (min-width: 820px) {
+            #question-area.math { grid-template-columns: 1fr 210px; }
+            #question-area.math .answers { grid-template-columns: 1fr; }
+        }
+
+        /* While a mission is on, hide the big title to make more room */
+        body.playing h1 { display: none; }
+        body.playing .container { padding-top: 0; }
+        body.playing .panel { margin-top: 0; }
+
         /* Hover effects only on computers with a mouse (not iPads) */
         @media (hover: hover) {
             .game .topic-btn:hover { background: #1f2833; transform: scale(1.05); }
@@ -327,6 +482,11 @@
             .stop.end { font-size: 22px; }
             .rocket { left: calc(12px + (100% - 24px) * var(--progress, 0)); font-size: 28px; }
             .track-line { left: 12px; right: 12px; }
+            #question-area.math .answers { grid-template-columns: 1fr 1fr; }
+            .stack { font-size: 44px; margin-left: 28px; }
+            .stack.tall { font-size: 40px; }
+            .number-line { font-size: 32px; margin-left: 0; }
+            #paper-prompt { font-size: 19px; }
         }
     </style>
 </head>
@@ -378,8 +538,27 @@
                         <div class="rocket" id="rocket">🚀</div>
                     </div>
 
-                    <div id="question-text"></div>
-                    <div class="answers" id="answers"></div>
+                    <div id="question-area">
+                        <div id="question-text"></div>
+
+                        <!-- The math paper: only shows up for math questions -->
+                        <div class="paper hidden" id="paper">
+                            <div class="paper-content">
+                                <div id="paper-prompt"></div>
+                                <div id="paper-problem"></div>
+                            </div>
+                            <div id="pad-hint">✏️ Use your finger to work it out here!</div>
+                            <canvas id="pad"></canvas>
+                            <div class="pad-tools">
+                                <button class="tool-btn on" id="tool-pencil" onclick="setTool('pencil')" aria-label="Pencil">✏️</button>
+                                <button class="tool-btn" id="tool-eraser" onclick="setTool('eraser')" aria-label="Eraser">🧽</button>
+                                <button class="tool-btn" onclick="undoPad()" aria-label="Undo">↩️</button>
+                                <button class="tool-btn" onclick="clearPad()" aria-label="Erase everything">🗑️</button>
+                            </div>
+                        </div>
+
+                        <div class="answers" id="answers"></div>
+                    </div>
 
                     <div class="feedback hidden" id="feedback">
                         <p id="feedback-title"></p>
@@ -671,6 +850,7 @@
             ["home", "quiz", "result"].forEach(s => {
                 $(s + "-screen").classList.toggle("hidden", s !== name);
             });
+            document.body.classList.toggle("playing", name === "quiz");
             window.scrollTo(0, 0);
         }
 
@@ -878,6 +1058,17 @@
 
             $("question-text").innerText = current.q;
 
+            // Math questions get the paper to write on. Other questions don't.
+            const mathMode = !!current.isMath;
+            $("question-area").classList.toggle("math", mathMode);
+            $("question-text").classList.toggle("hidden", mathMode);
+            $("paper").classList.toggle("hidden", !mathMode);
+            if (mathMode) {
+                printProblem(current.show, current.q);
+                clearPad();
+                sizePad();
+            }
+
             const box = $("answers");
             box.innerHTML = "";
             current.choices.forEach(choice => {
@@ -1034,16 +1225,19 @@
 
         // Each maker gives back: q (question), n (the right number),
         // close (wrong answers that are easy to mix up), fact (how to solve it)
+        // and sometimes show (how to print it on the math paper):
+        //   show.rows + show.op = stacked up, like in a math book
+        //   show.line           = written across, with __ turned into an empty box
         const MATH_MAKERS = {
             1: [
                 function addSmall() {
                     const a = rand(4, 9), b = rand(4, 9);
-                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [],
+                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [], show: { rows: [a, b], op: "+" },
                              fact: a + " + " + b + " = " + (a + b) + ". Start at the bigger number and count up." };
                 },
                 function subtractSmall() {
                     const b = rand(3, 9), n = rand(4, 9), a = b + n;
-                    return { q: "What is " + a + " − " + b + "?", n: n, close: [],
+                    return { q: "What is " + a + " − " + b + "?", n: n, close: [], show: { rows: [a, b], op: "−" },
                              fact: a + " − " + b + " = " + n + ". Check it by adding: " + n + " + " + b + " = " + a + "." };
                 },
                 function doubles() {
@@ -1056,12 +1250,12 @@
                 function addTwoDigit() {
                     const a = rand(12, 58), b = rand(11, Math.min(39, 99 - a));
                     const tens = Math.floor(a / 10) * 10 + Math.floor(b / 10) * 10, ones = a % 10 + b % 10;
-                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [a + b + 10, a + b - 10],
+                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [a + b + 10, a + b - 10], show: { rows: [a, b], op: "+" },
                              fact: "Add the tens (" + tens + "), then the ones (" + ones + "): " + tens + " + " + ones + " = " + (a + b) + "." };
                 },
                 function subtractTwoDigit() {
                     const a = rand(40, 99), b = rand(11, a - 10);
-                    return { q: "What is " + a + " − " + b + "?", n: a - b, close: [a - b + 10, a - b - 10],
+                    return { q: "What is " + a + " − " + b + "?", n: a - b, close: [a - b + 10, a - b - 10], show: { rows: [a, b], op: "−" },
                              fact: a + " − " + b + " = " + (a - b) + ". Check it by adding: " + (a - b) + " + " + b + " = " + a + "." };
                 },
                 function skipCount() {
@@ -1069,6 +1263,7 @@
                     const list = [0, 1, 2, 3].map(i => start + step * i);
                     const n = start + step * 4;
                     return { q: "What comes next?  " + list.join(", ") + ", __", n: n, close: [n + 1, n - 1, n + step],
+                             show: { prompt: "What comes next?", line: list.join(", ") + ", __" },
                              fact: "The pattern is counting by " + step + "s, so " + list[3] + " + " + step + " = " + n + "." };
                 },
                 function tenMoreOrLess() {
@@ -1082,12 +1277,12 @@
                 function timesEasy() {
                     const a = pick([2, 3, 4, 5, 10]), b = rand(2, 10), n = a * b;
                     const groups = a <= 5 ? ": " + Array(a).fill(b).join(" + ") + " = " + n + "." : ". That's " + n + ".";
-                    return { q: "What is " + a + " × " + b + "?", n: n, close: [a + b, a * (b + 1), a * (b - 1)],
+                    return { q: "What is " + a + " × " + b + "?", n: n, close: [a + b, a * (b + 1), a * (b - 1)], show: { rows: [a, b], op: "×" },
                              fact: a + " × " + b + " means " + a + " groups of " + b + groups };
                 },
                 function addThree() {
                     const a = rand(5, 25), b = rand(5, 25), c = rand(5, 25);
-                    return { q: "What is " + a + " + " + b + " + " + c + "?", n: a + b + c, close: [a + b + c + 10, a + b + c - 10],
+                    return { q: "What is " + a + " + " + b + " + " + c + "?", n: a + b + c, close: [a + b + c + 10, a + b + c - 10], show: { rows: [a, b, c], op: "+" },
                              fact: "Add two first, then the last one: " + a + " + " + b + " = " + (a + b) + ", and " + (a + b) + " + " + c + " = " + (a + b + c) + "." };
                 },
                 function halfOf() {
@@ -1117,27 +1312,28 @@
             4: [
                 function timesTable() {
                     const a = rand(3, 9), b = rand(3, 9), n = a * b;
-                    return { q: "What is " + a + " × " + b + "?", n: n, close: [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b],
+                    return { q: "What is " + a + " × " + b + "?", n: n, close: [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b], show: { rows: [a, b], op: "×" },
                              fact: a + " × " + b + " = " + n + ". It's the same as " + b + " × " + a + "!" };
                 },
                 function divide() {
                     const a = rand(2, 9), b = rand(2, 10), total = a * b;
-                    return { q: "What is " + total + " ÷ " + a + "?", n: b, close: [b + 1, b - 1, a],
+                    return { q: "What is " + total + " ÷ " + a + "?", n: b, close: [b + 1, b - 1, a], show: { line: total + " ÷ " + a + " = __" },
                              fact: total + " ÷ " + a + " = " + b + " because " + a + " × " + b + " = " + total + "." };
                 },
                 function addThreeDigit() {
                     const a = rand(120, 560), b = rand(115, 430);
-                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [a + b + 10, a + b - 10, a + b + 100, a + b - 100],
+                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [a + b + 10, a + b - 10, a + b + 100, a + b - 100], show: { rows: [a, b], op: "+" },
                              fact: "Add the hundreds, then the tens, then the ones. " + a + " + " + b + " = " + (a + b) + "." };
                 },
                 function subtractThreeDigit() {
                     const a = rand(200, 900), b = rand(25, a - 50);
-                    return { q: "What is " + a + " − " + b + "?", n: a - b, close: [a - b + 10, a - b - 10, a - b + 100],
+                    return { q: "What is " + a + " − " + b + "?", n: a - b, close: [a - b + 10, a - b - 10, a - b + 100], show: { rows: [a, b], op: "−" },
                              fact: a + " − " + b + " = " + (a - b) + ". Check it by adding: " + (a - b) + " + " + b + " = " + a + "." };
                 },
                 function missingNumber() {
                     const a = rand(12, 60), n = rand(11, 40), total = a + n;
-                    return { q: "What number goes in the blank?  " + a + " + __ = " + total, n: n, close: [n + 10, n - 10, total + a],
+                    return { q: "What number goes in the box?  " + a + " + __ = " + total, n: n, close: [n + 10, n - 10, total + a],
+                             show: { prompt: "What number goes in the box?", line: a + " + __ = " + total },
                              fact: "Subtract to find the missing part: " + total + " − " + a + " = " + n + "." };
                 }
             ],
@@ -1148,7 +1344,7 @@
                     const trick = ones === 0
                         ? a + " × " + b + " = " + n + "."
                         : "Break it apart: " + tens + " × " + b + " = " + (tens * b) + " and " + ones + " × " + b + " = " + (ones * b) + ". Then " + (tens * b) + " + " + (ones * b) + " = " + n + ".";
-                    return { q: "What is " + a + " × " + b + "?", n: n, close: [n + b, n - b, n + 10, n - 10], fact: trick };
+                    return { q: "What is " + a + " × " + b + "?", n: n, close: [n + b, n - b, n + 10, n - 10], show: { rows: [a, b], op: "×" }, fact: trick };
                 },
                 function fractionOf() {
                     const parts = pick([3, 4, 5]), n = rand(2, 10), whole = parts * n;
@@ -1172,11 +1368,12 @@
                     const start = pick([2, 3, 5]);
                     const list = [start, start * 2, start * 4, start * 8], n = start * 16;
                     return { q: "What comes next?  " + list.join(", ") + ", __", n: n, close: [list[3] + list[2], list[3] + start, n + start],
+                             show: { prompt: "What comes next?", line: list.join(", ") + ", __" },
                              fact: "Each number is double the one before it. " + list[3] + " + " + list[3] + " = " + n + "." };
                 },
                 function timesHundred() {
                     const a = rand(12, 99), by = pick([10, 100]);
-                    return { q: "What is " + a + " × " + by + "?", n: a * by, close: [a * by * 10, a * by / 10, a + by],
+                    return { q: "What is " + a + " × " + by + "?", n: a * by, close: [a * by * 10, a * by / 10, a + by], show: { rows: [a, by], op: "×" },
                              fact: "When you multiply by " + by + ", every digit slides over " + (by === 10 ? "one place" : "two places") + ". " + a + " × " + by + " = " + (a * by) + "." };
                 }
             ]
@@ -1202,12 +1399,169 @@
                 q: made.q,
                 correct: made.n + unit,
                 choices: shuffle([made.n].concat(wrong)).map(value => value + unit),
-                fact: made.fact
+                fact: made.fact,
+                show: made.show || null
             };
         }
 
         // =========================================
-        // 11. KEYBOARD SHORTCUTS (press 1, 2, 3, or 4 to answer)
+        // 11. THE MATH PAPER
+        // Prints the problem like a math book, and lets you
+        // draw on top of it with your finger.
+        // =========================================
+
+        // Prints the problem onto the paper
+        function printProblem(show, question) {
+            const prompt = $("paper-prompt"), problem = $("paper-problem");
+            problem.innerHTML = "";
+            prompt.innerText = "";
+
+            if (show && show.rows) {
+                // Stacked up, with the + − or × sign next to the bottom number
+                const stack = document.createElement("div");
+                stack.className = "stack" + (show.rows.length > 2 ? " tall" : "");
+                show.rows.forEach((number, i) => {
+                    const row = document.createElement("div");
+                    row.className = "stack-row";
+                    const sign = document.createElement("span");
+                    sign.innerText = (i === show.rows.length - 1) ? show.op : "";
+                    const num = document.createElement("span");
+                    num.className = "num";
+                    num.innerText = number;
+                    row.appendChild(sign);
+                    row.appendChild(num);
+                    stack.appendChild(row);
+                });
+                const line = document.createElement("div");
+                line.className = "stack-line";
+                stack.appendChild(line);
+                problem.appendChild(stack);
+            } else if (show && show.line) {
+                // Written across, with an empty box where the answer goes
+                prompt.innerText = show.prompt || "";
+                const line = document.createElement("div");
+                line.className = "number-line";
+                show.line.split("__").forEach((part, i) => {
+                    if (i > 0) {
+                        const box = document.createElement("span");
+                        box.className = "blank";
+                        line.appendChild(box);
+                    }
+                    line.appendChild(document.createTextNode(part));
+                });
+                problem.appendChild(line);
+            } else {
+                // Word problems are just printed at the top of the paper
+                prompt.innerText = question;
+            }
+        }
+
+        // Everything drawn on the paper is saved as a list of "strokes"
+        // (one stroke = one line drawn without lifting your finger)
+        const pad = { strokes: [], current: null, tool: "pencil", finger: null };
+
+        function padInk() { return $("pad").getContext("2d"); }
+
+        // Makes the drawing layer the same size as the paper
+        function sizePad() {
+            const canvas = $("pad");
+            if (canvas.clientWidth === 0) return;
+            const sharp = window.devicePixelRatio || 1;   // Extra dots for sharp iPad screens
+            canvas.width = Math.round(canvas.clientWidth * sharp);
+            canvas.height = Math.round(canvas.clientHeight * sharp);
+            padInk().setTransform(sharp, 0, 0, sharp, 0, 0);
+            redrawPad();
+        }
+
+        // Draws one stroke, starting from the point numbered "from"
+        function drawStroke(stroke, from) {
+            const ink = padInk(), pts = stroke.points;
+            const erasing = (stroke.tool === "eraser");
+            ink.globalCompositeOperation = erasing ? "destination-out" : "source-over";
+            ink.lineWidth = erasing ? 32 : 4;
+            ink.lineCap = "round";
+            ink.lineJoin = "round";
+            ink.strokeStyle = "#1b2a41";
+            ink.beginPath();
+            const start = Math.max(0, from - 1);
+            ink.moveTo(pts[start].x, pts[start].y);
+            if (pts.length === 1) ink.lineTo(pts[0].x + 0.1, pts[0].y + 0.1);   // A single tap makes a dot
+            for (let i = start + 1; i < pts.length; i++) ink.lineTo(pts[i].x, pts[i].y);
+            ink.stroke();
+        }
+
+        function redrawPad() {
+            const canvas = $("pad"), ink = padInk();
+            ink.save();
+            ink.setTransform(1, 0, 0, 1, 0, 0);
+            ink.clearRect(0, 0, canvas.width, canvas.height);
+            ink.restore();
+            pad.strokes.forEach(stroke => drawStroke(stroke, 0));
+            $("pad-hint").classList.toggle("hidden", pad.strokes.length > 0);
+        }
+
+        function clearPad() {
+            pad.strokes = [];
+            pad.current = null;
+            pad.finger = null;
+            redrawPad();
+        }
+
+        function undoPad() {
+            pad.strokes.pop();
+            redrawPad();
+        }
+
+        function setTool(tool) {
+            pad.tool = tool;
+            $("tool-pencil").classList.toggle("on", tool === "pencil");
+            $("tool-eraser").classList.toggle("on", tool === "eraser");
+        }
+
+        // Where on the paper is the finger?
+        function padPoint(event) {
+            const box = $("pad").getBoundingClientRect();
+            return { x: event.clientX - box.left, y: event.clientY - box.top };
+        }
+
+        function setUpPad() {
+            const canvas = $("pad");
+
+            canvas.addEventListener("pointerdown", event => {
+                if (pad.finger !== null) return;        // Only one finger draws at a time
+                pad.finger = event.pointerId;
+                try { canvas.setPointerCapture(event.pointerId); } catch (e) { /* okay */ }
+                pad.current = { tool: pad.tool, points: [padPoint(event)] };
+                pad.strokes.push(pad.current);
+                drawStroke(pad.current, 0);
+                $("pad-hint").classList.add("hidden");
+                event.preventDefault();
+            });
+
+            canvas.addEventListener("pointermove", event => {
+                if (event.pointerId !== pad.finger || !pad.current) return;
+                pad.current.points.push(padPoint(event));
+                drawStroke(pad.current, pad.current.points.length - 1);
+                event.preventDefault();
+            });
+
+            const lift = event => {
+                if (event.pointerId !== pad.finger) return;
+                pad.finger = null;
+                pad.current = null;
+            };
+            canvas.addEventListener("pointerup", lift);
+            canvas.addEventListener("pointercancel", lift);
+
+            // Extra safety so dragging on the paper never scrolls the page
+            canvas.addEventListener("touchmove", event => event.preventDefault(), { passive: false });
+
+            // Turning the iPad changes the paper's size, so draw everything again
+            window.addEventListener("resize", sizePad);
+        }
+
+        // =========================================
+        // 12. KEYBOARD SHORTCUTS (press 1, 2, 3, or 4 to answer)
         // =========================================
         document.addEventListener("keydown", event => {
             if (!game || $("quiz-screen").classList.contains("hidden")) return;
@@ -1217,8 +1571,9 @@
         });
 
         // =========================================
-        // 12. STARTUP
+        // 13. STARTUP
         // =========================================
+        setUpPad();
         drawHome();
     </script>
 </body>
