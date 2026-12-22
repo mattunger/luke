@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luke's Brain Blast-Off!</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* =========================================
+           BRAIN BLAST-OFF: styles just for this page
+           ========================================= */
+        .hidden { display: none !important; }
+
+        .game {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: rgba(31, 40, 51, 0.93);
+            border: 3px solid #45a29e;
+            border-radius: 24px;
+            padding: 20px;
+            margin: 20px auto;
+            box-shadow: 0 0 25px rgba(102, 252, 241, 0.25);
+        }
+
+        .panel h2 {
+            color: #ffb703;
+            margin: 5px 0 10px;
+        }
+
+        .small-note {
+            font-size: 16px;
+            color: #c5c6c7;
+        }
+
+        /* Every button in the game starts from this, so the buttons
+           from style.css don't change how they look */
+        .game button {
+            font-family: inherit;
+            margin-top: 0;
+            box-shadow: none;
+            touch-action: manipulation; /* Stops the iPad zooming on fast taps */
+        }
+
+        /* --- MISSION (TOPIC) BUTTONS --- */
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        .game .topic-btn {
+            background: #0b0c10;
+            color: #ffffff;
+            border: 3px solid var(--topic-color, #45a29e);
+            border-radius: 20px;
+            padding: 14px 6px;
+            font-size: 18px;
+            font-weight: bold;
+            min-height: 130px;
+            transition: transform 0.15s;
+        }
+
+        .game .topic-btn:active { transform: scale(0.95); }
+
+        .topic-emoji {
+            display: block;
+            font-size: 46px;
+            margin-bottom: 4px;
+        }
+
+        .topic-stars {
+            display: block;
+            font-size: 16px;
+            margin-top: 6px;
+            letter-spacing: 2px;
+        }
+
+        .dim { opacity: 0.25; }
+
+        /* --- DINO CREW --- */
+        .crew-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+        }
+
+        .game .crew-card {
+            background: #0b0c10;
+            color: #c5c6c7;
+            border: 2px solid #45a29e;
+            border-radius: 16px;
+            padding: 8px 2px;
+            font-size: 12px;
+            font-weight: bold;
+            min-height: 86px;
+            overflow-wrap: anywhere; /* Lets long names like Pachycephalosaurus wrap */
+        }
+
+        .game .crew-card.locked {
+            border-style: dashed;
+            opacity: 0.6;
+        }
+
+        .crew-emoji {
+            display: block;
+            font-size: 36px;
+        }
+
+        #crew-info {
+            min-height: 48px;
+            margin-top: 12px;
+            color: #ffffff;
+            font-size: 17px;
+        }
+
+        /* --- THE ROCKET TRACK --- */
+        .track {
+            position: relative;
+            height: 78px;
+            margin: 6px 10px 12px;
+        }
+
+        .track-line {
+            position: absolute;
+            bottom: 17px;
+            left: 15px;
+            right: 15px;
+            border-top: 3px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        .stops {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .stop {
+            width: 30px;
+            height: 36px;
+            line-height: 36px;
+            font-size: 20px;
+            color: #8a9199;
+        }
+
+        .stop.end { font-size: 28px; }
+
+        .rocket {
+            position: absolute;
+            top: 20px;
+            /* --progress goes from 0 (start) to 1 (finish) */
+            left: calc(15px + (100% - 30px) * var(--progress, 0));
+            transform: translate(-50%, -50%) rotate(45deg);
+            font-size: 34px;
+            transition: left 0.8s ease-in-out;
+            z-index: 2;
+        }
+
+        /* --- QUESTION AREA --- */
+        .hud {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            font-size: 17px;
+            color: #c5c6c7;
+        }
+
+        #hud-streak { color: #ffb703; font-weight: bold; }
+
+        #question-text {
+            color: #ffffff;
+            font-size: 26px;
+            line-height: 1.35;
+            margin: 18px 6px;
+            min-height: 70px;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .game .answer-btn {
+            background: #0b0c10;
+            color: #ffffff;
+            border: 3px solid #45a29e;
+            border-radius: 18px;
+            padding: 14px 10px;
+            font-size: 21px;
+            font-weight: bold;
+            min-height: 76px;
+        }
+
+        .game .answer-btn:disabled { opacity: 0.45; cursor: default; }
+
+        .game .answer-btn.correct {
+            background: #1a9e3e;
+            border-color: #9dffb5;
+            opacity: 1;
+        }
+
+        .game .answer-btn.wrong {
+            background: #9b2c2c;
+            border-color: #ff9d94;
+            opacity: 1;
+            animation: shake 0.4s;
+        }
+
+        .feedback {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 18px;
+            background: #0b0c10;
+            border: 2px dashed #ffb703;
+        }
+
+        #feedback-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #9dffb5;
+            margin: 0 0 6px;
+        }
+
+        #feedback-title.oops { color: #ffb703; }
+
+        #feedback-fact {
+            color: #ffffff;
+            font-size: 19px;
+            line-height: 1.4;
+            margin: 0 0 12px;
+        }
+
+        .game .big-btn {
+            background: #ffb703;
+            color: #0b0c10;
+            border: none;
+            border-radius: 15px;
+            padding: 14px 28px;
+            font-size: 21px;
+            font-weight: bold;
+            margin: 6px;
+        }
+
+        .game .plain-btn {
+            background: transparent;
+            color: #c5c6c7;
+            border: 2px solid #45a29e;
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 15px;
+            margin: 4px;
+        }
+
+        /* Hover effects only on computers with a mouse (not iPads) */
+        @media (hover: hover) {
+            .game .topic-btn:hover { background: #1f2833; transform: scale(1.05); }
+            .game .answer-btn:hover:not(:disabled) { background: #1f2833; border-color: #66fcf1; }
+            .game .crew-card:hover { background: #1f2833; }
+            .game .big-btn:hover { background: #ffc300; }
+            .game .plain-btn:hover { background: #1f2833; }
+        }
+
+        /* --- MISSION REPORT --- */
+        #result-stars { font-size: 64px; letter-spacing: 6px; }
+        #result-score { color: #ffffff; font-size: 22px; }
+
+        .hatch-box {
+            margin: 16px auto;
+            padding: 14px;
+            max-width: 520px;
+            border-radius: 18px;
+            background: #0b0c10;
+            border: 2px dashed #ffb703;
+            color: #ffffff;
+            font-size: 18px;
+        }
+
+        .hatch-emoji {
+            display: block;
+            font-size: 70px;
+            animation: pop 0.8s ease-out;
+        }
+
+        /* Emoji that rain down when a mission is finished */
+        .confetti {
+            position: fixed;
+            top: -50px;
+            font-size: 30px;
+            pointer-events: none;
+            z-index: 50;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes shake {
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.2) rotate(-20deg); }
+            70% { transform: scale(1.25) rotate(8deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        @keyframes fall {
+            100% { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        /* Phones and small screens */
+        @media (max-width: 700px) {
+            .topic-grid { grid-template-columns: repeat(2, 1fr); }
+            .crew-grid { grid-template-columns: repeat(3, 1fr); }
+            .answers { grid-template-columns: 1fr; }
+            #question-text { font-size: 22px; }
+            .stop { width: 24px; font-size: 15px; }
+            .stop.end { font-size: 22px; }
+            .rocket { left: calc(12px + (100% - 24px) * var(--progress, 0)); font-size: 28px; }
+            .track-line { left: 12px; right: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Brain Blast-Off! 🚀</h1>
+
+        <div class="game">
+
+            <!-- =========================================
+                 SCREEN 1: PICK A MISSION
+                 ========================================= -->
+            <div id="home-screen">
+                <p>Pick a mission, Commander Luke! Answer 8 questions to fly your rocket.<br>
+                   Every mission you finish hatches a new dino for your crew!</p>
+
+                <a href="index.html" class="nav-button">Back to Mars</a>
+
+                <div class="panel">
+                    <h2>Choose your mission</h2>
+                    <div class="topic-grid" id="topic-grid"></div>
+                    <p class="small-note" id="star-total"></p>
+                </div>
+
+                <div class="panel">
+                    <h2>🥚 My Dino Crew</h2>
+                    <div class="crew-grid" id="crew-grid"></div>
+                    <p id="crew-info">Tap a dino to learn about it!</p>
+                </div>
+
+                <button class="plain-btn" id="sound-btn" onclick="toggleSound()">🔊 Sound: ON</button>
+                <button class="plain-btn" onclick="startOver()">🗑️ Start over</button>
+            </div>
+
+            <!-- =========================================
+                 SCREEN 2: THE QUIZ
+                 ========================================= -->
+            <div id="quiz-screen" class="hidden">
+                <div class="panel">
+                    <div class="hud">
+                        <span id="hud-topic"></span>
+                        <span id="hud-count"></span>
+                        <span id="hud-streak"></span>
+                    </div>
+
+                    <div class="track">
+                        <div class="track-line"></div>
+                        <div class="stops" id="stops"></div>
+                        <div class="rocket" id="rocket">🚀</div>
+                    </div>
+
+                    <div id="question-text"></div>
+                    <div class="answers" id="answers"></div>
+
+                    <div class="feedback hidden" id="feedback">
+                        <p id="feedback-title"></p>
+                        <p id="feedback-fact"></p>
+                        <button class="big-btn" id="next-btn" onclick="nextQuestion()">Next ➡️</button>
+                    </div>
+                </div>
+
+                <button class="plain-btn" onclick="quitMission()">⬅️ Quit mission</button>
+            </div>
+
+            <!-- =========================================
+                 SCREEN 3: MISSION REPORT
+                 ========================================= -->
+            <div id="result-screen" class="hidden">
+                <div class="panel">
+                    <h2 id="result-title"></h2>
+                    <div id="result-stars"></div>
+                    <p id="result-score"></p>
+                    <div class="hatch-box" id="hatch-box"></div>
+                    <button class="big-btn" onclick="playAgain()">🔁 Play again</button>
+                    <button class="big-btn" onclick="showHome()">🧭 New mission</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // =========================================
+        // 1. THE MISSIONS
+        // =========================================
+        const QUESTIONS_PER_MISSION = 8;
+
+        // "goal" is the emoji the rocket flies to.
+        const TOPICS = [
+            { id: "space",   name: "Space",          emoji: "🪐", goal: "🪐", color: "#66fcf1" },
+            { id: "dinos",   name: "Dinosaurs",      emoji: "🦖", goal: "🦴", color: "#7bd957" },
+            { id: "math",    name: "Math Blaster",   emoji: "🔢", goal: "💯", color: "#ffb703" },
+            { id: "animals", name: "Animals",        emoji: "🐙", goal: "🐾", color: "#ff8c42" },
+            { id: "world",   name: "World Explorer", emoji: "🌍", goal: "🗺️", color: "#4dabf7" },
+            { id: "science", name: "Science Lab",    emoji: "🧪", goal: "🔬", color: "#c77dff" },
+            { id: "words",   name: "Word Wizard",    emoji: "📚", goal: "✏️", color: "#ff6fae" },
+            { id: "mix",     name: "Mystery Mix",    emoji: "🎲", goal: "🌟", color: "#ffffff" }
+        ];
+
+        // =========================================
+        // 2. THE QUESTIONS
+        //
+        // LUKE: YOU CAN ADD YOUR OWN QUESTIONS HERE!
+        // Copy one line, then change the words.
+        //   q    = the question
+        //   a    = four answers. THE FIRST ONE IS THE RIGHT ONE.
+        //          (The game mixes them up for you.)
+        //   fact = a cool fact that shows up after you answer
+        // =========================================
+        const QUESTIONS = {
+
+            space: [
+                { q: "Which planet is the biggest in our solar system?", a: ["Jupiter", "Saturn", "Neptune", "Earth"], fact: "Jupiter is so huge that more than 1,000 Earths could fit inside it!" },
+                { q: "Which planet is closest to the Sun?", a: ["Mercury", "Venus", "Mars", "Earth"], fact: "Mercury zips around the Sun in just 88 days. That's a really short year!" },
+                { q: "Which planet is the hottest?", a: ["Venus", "Mercury", "Mars", "Jupiter"], fact: "Mercury is closer to the Sun, but Venus is hotter! Its thick clouds trap heat like a blanket. It's hot enough to melt lead." },
+                { q: "What is the Sun?", a: ["A star", "A planet", "A moon", "A comet"], fact: "The Sun is a star, a giant ball of super-hot gas. About one million Earths could fit inside it!" },
+                { q: "Why does Mars look red?", a: ["Its dust is rusty", "It is very hot", "It has red plants", "It is covered in lava"], fact: "Mars is covered in dust full of iron that has rusted, just like an old bike left out in the rain." },
+                { q: "How long does it take Earth to travel once around the Sun?", a: ["One year", "One day", "One week", "One month"], fact: "One trip takes about 365 and a quarter days. Those extra quarters add up to one more day every 4 years. That's a leap year!" },
+                { q: "A scientist who studies stars and planets is called an...", a: ["Astronomer", "Astronaut", "Archaeologist", "Architect"], fact: "Astronomers study space, often with telescopes. Astronauts are the people who actually travel there!" },
+                { q: "Who was the first person to walk on the Moon?", a: ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "John Glenn"], fact: "Neil Armstrong stepped onto the Moon in 1969. Buzz Aldrin followed him a few minutes later." },
+                { q: "What force pulls you back down when you jump?", a: ["Gravity", "Magnetism", "Friction", "Wind"], fact: "The Moon's gravity is much weaker than Earth's. You could jump about six times higher there!" },
+                { q: "Which planet has the tallest volcano in the solar system?", a: ["Mars", "Earth", "Venus", "Mercury"], fact: "It's called Olympus Mons, and it is about two and a half times as tall as Mount Everest!" },
+                { q: "What is the Great Red Spot on Jupiter?", a: ["A giant storm", "A huge volcano", "A red ocean", "A deep crater"], fact: "It's a storm wider than the whole Earth, and it has been swirling for more than 150 years." },
+                { q: "What are Saturn's rings made of?", a: ["Chunks of ice and rock", "Glowing gas", "Rainbows", "Solid metal"], fact: "Billions of pieces of ice and rock circle Saturn. Some are as tiny as sand and some are as big as a house!" },
+                { q: "What is the name of the galaxy we live in?", a: ["The Milky Way", "Andromeda", "The Big Dipper", "The Solar System"], fact: "The Milky Way has more than 100 billion stars. Our Sun is just one of them!" },
+                { q: "How many planets are in our solar system?", a: ["8", "7", "9", "10"], fact: "Pluto used to be called the ninth planet. In 2006, scientists decided it is a dwarf planet." },
+                { q: "What is a light-year?", a: ["How far light travels in a year", "A very sunny year", "A year on the Sun", "How long a rocket takes to reach the Moon"], fact: "A light-year measures distance, not time. It is almost 6 trillion miles!" },
+                { q: "About how long does sunlight take to reach Earth?", a: ["8 minutes", "8 seconds", "8 hours", "8 days"], fact: "Light is the fastest thing there is, but the Sun is 93 million miles away, so the trip takes about 8 minutes." },
+                { q: "The Moon doesn't make its own light. Why can we see it shine?", a: ["Sunlight bounces off it", "It is on fire", "It glows in the dark", "It has bright lava"], fact: "Moonlight is really sunlight that bounced off the Moon and came to your eyes." },
+                { q: "Which planet spins tipped over on its side?", a: ["Uranus", "Neptune", "Saturn", "Mars"], fact: "Uranus rolls around the Sun like a ball. Scientists think something huge crashed into it long ago." },
+                { q: "What is the International Space Station?", a: ["A lab where astronauts live in space", "A rocket that flies to Mars", "A giant telescope on a mountain", "A satellite for TV shows"], fact: "The space station zooms around Earth about every 90 minutes. Astronauts on board see about 16 sunrises every day!" },
+                { q: "What is a shooting star?", a: ["A space rock burning up in the air", "A star that is falling", "A rocket coming home", "A planet moving fast"], fact: "A shooting star is called a meteor. If a piece lands on the ground, it's called a meteorite." },
+                { q: "Which planet is farthest from the Sun?", a: ["Neptune", "Uranus", "Saturn", "Jupiter"], fact: "Neptune is so far away that one trip around the Sun takes 165 Earth years." },
+                { q: "Why do we have day and night?", a: ["Earth spins", "The Sun turns off", "The Moon blocks the Sun", "Clouds cover the Sun"], fact: "Earth spins around once every 24 hours. When your side faces away from the Sun, it's night." }
+            ],
+
+            dinos: [
+                { q: "What does the word 'dinosaur' mean?", a: ["Terrible lizard", "Giant monster", "Old bones", "Thunder beast"], fact: "A scientist named Richard Owen made up the word 'dinosaur' in 1842." },
+                { q: "A scientist who studies dinosaur fossils is called a...", a: ["Paleontologist", "Archaeologist", "Astronomer", "Zoologist"], fact: "Paleontologists dig up fossils. Archaeologists dig up things people left behind, like pots and tools." },
+                { q: "How many horns did Triceratops have?", a: ["3", "1", "2", "5"], fact: "'Tri' means three, like in tricycle and triangle. Triceratops means 'three-horned face.'" },
+                { q: "An animal that eats only plants is called a...", a: ["Herbivore", "Carnivore", "Omnivore", "Predator"], fact: "Herbivores eat plants, carnivores eat meat, and omnivores eat both. You are an omnivore!" },
+                { q: "Which dinosaur had plates on its back and spikes on its tail?", a: ["Stegosaurus", "Triceratops", "Brachiosaurus", "Velociraptor"], fact: "Stegosaurus lived so long before T. rex that T. rex lived closer in time to YOU than to Stegosaurus!" },
+                { q: "Which animals alive today are living dinosaurs?", a: ["Birds", "Lizards", "Crocodiles", "Turtles"], fact: "Birds came from small meat-eating dinosaurs. So a chicken is a distant cousin of T. rex!" },
+                { q: "What do scientists think wiped out the giant dinosaurs?", a: ["A huge asteroid hit Earth", "A giant flood", "They ran out of water", "Cavemen hunted them"], fact: "An asteroid about 6 miles wide crashed near what is now Mexico. People did not exist until millions of years later." },
+                { q: "About how long ago did the giant dinosaurs die out?", a: ["66 million years ago", "6 thousand years ago", "1 million years ago", "66 billion years ago"], fact: "Dinosaurs ruled the Earth for more than 150 million years before that. That's a very long time!" },
+                { q: "About how big was a real Velociraptor?", a: ["As big as a turkey", "As big as a horse", "As big as an elephant", "As big as a mouse"], fact: "Real Velociraptors were small, and they had feathers!" },
+                { q: "Which dinosaur had a heavy club on the end of its tail?", a: ["Ankylosaurus", "Diplodocus", "Spinosaurus", "Allosaurus"], fact: "Ankylosaurus was covered in bony armor, like a tank. Its tail club could break bones." },
+                { q: "Which of these was NOT a dinosaur?", a: ["Pteranodon", "Triceratops", "Stegosaurus", "Allosaurus"], fact: "Pteranodon was a flying reptile called a pterosaur. Pterosaurs were cousins of the dinosaurs." },
+                { q: "What is a fossil?", a: ["What's left of ancient life, saved in rock", "A rock that looks like an animal", "A kind of dinosaur", "A very old tree"], fact: "Fossils can be bones, teeth, eggs, or even footprints that turned to stone over millions of years." },
+                { q: "Which dinosaur had a very long neck for reaching the treetops?", a: ["Brachiosaurus", "Tyrannosaurus rex", "Ankylosaurus", "Velociraptor"], fact: "Brachiosaurus could reach about as high as a four-story building." },
+                { q: "T. rex's biggest teeth were about as long as a...", a: ["Banana", "Grape", "Baseball bat", "Paper clip"], fact: "T. rex had about 60 teeth. When one fell out, a new one grew in." },
+                { q: "T. rex lived during which time period?", a: ["Cretaceous", "Jurassic", "Triassic", "Ice Age"], fact: "The age of dinosaurs had three parts: Triassic, then Jurassic, then Cretaceous. T. rex lived at the very end." },
+                { q: "Which dinosaur had a giant sail on its back and liked to eat fish?", a: ["Spinosaurus", "Triceratops", "Stegosaurus", "Brachiosaurus"], fact: "Spinosaurus was even longer than T. rex. It spent a lot of time in rivers." },
+                { q: "What do scientists call fossil dinosaur poop?", a: ["Coprolite", "Amber", "Meteorite", "Sediment"], fact: "Coprolites help scientists figure out what dinosaurs ate. Some have little bits of bone inside!" },
+                { q: "What does 'extinct' mean?", a: ["None are left alive", "Sleeping all winter", "Living under the ground", "Very, very big"], fact: "When every single one of a kind of animal has died, that animal is extinct." },
+                { q: "What is amber?", a: ["Tree sap that turned hard like stone", "A dinosaur egg", "A type of dinosaur", "Frozen lava"], fact: "Sometimes bugs got stuck in sticky tree sap. Millions of years later we can still see them inside the amber!" },
+                { q: "What did the very biggest dinosaurs, like Argentinosaurus, eat?", a: ["Plants", "Other dinosaurs", "Fish", "Insects"], fact: "Argentinosaurus may have weighed as much as a dozen elephants, and it only ate plants!" },
+                { q: "How did baby dinosaurs start their lives?", a: ["They hatched from eggs", "They grew from seeds", "They were born in the sea", "They came out of cocoons"], fact: "Some dinosaur moms built nests and took care of their babies, just like birds do." },
+                { q: "On which continents have dinosaur fossils been found?", a: ["All seven of them", "Only North America", "Only Africa and Asia", "Every one but Antarctica"], fact: "Dinosaur fossils have even been found in icy Antarctica. It was much warmer there long ago." }
+            ],
+
+            animals: [
+                { q: "What is the fastest land animal?", a: ["Cheetah", "Lion", "Horse", "Ostrich"], fact: "A cheetah can go from standing still to highway speed in about 3 seconds!" },
+                { q: "What is the largest animal that has ever lived?", a: ["Blue whale", "African elephant", "Tyrannosaurus rex", "Giant squid"], fact: "A blue whale is heavier than any dinosaur we know of. Its tongue alone can weigh as much as an elephant!" },
+                { q: "How many legs does a spider have?", a: ["8", "6", "10", "4"], fact: "Spiders are not insects. They are arachnids, like scorpions." },
+                { q: "How many legs does an insect have?", a: ["6", "8", "4", "10"], fact: "All insects have 6 legs and 3 body parts. Ants, bees, and beetles are all insects." },
+                { q: "How many hearts does an octopus have?", a: ["3", "1", "2", "8"], fact: "An octopus has three hearts and blue blood!" },
+                { q: "What kind of animal is a dolphin?", a: ["Mammal", "Fish", "Reptile", "Amphibian"], fact: "Dolphins breathe air, are warm-blooded, and feed milk to their babies, just like other mammals." },
+                { q: "Animals that are awake at night are called...", a: ["Nocturnal", "Extinct", "Migrating", "Hibernating"], fact: "Owls, bats, and raccoons are nocturnal. An owl can turn its head most of the way around!" },
+                { q: "A caterpillar changes into a butterfly. What is that big change called?", a: ["Metamorphosis", "Migration", "Hibernation", "Camouflage"], fact: "The caterpillar makes a chrysalis, and its whole body changes inside." },
+                { q: "When an animal blends in with the things around it, that is called...", a: ["Camouflage", "Migration", "Hibernation", "Instinct"], fact: "Some animals, like octopuses, can change color in less than a second to hide." },
+                { q: "What is the tallest animal on Earth?", a: ["Giraffe", "Elephant", "Ostrich", "Polar bear"], fact: "A giraffe's neck is super long, but it has the same number of neck bones as you: seven!" },
+                { q: "What do bees collect from flowers to make honey?", a: ["Nectar", "Leaves", "Seeds", "Dew"], fact: "Bees turn sweet nectar into honey. They also carry pollen from flower to flower, which helps plants grow." },
+                { q: "Which is the only mammal that can truly fly?", a: ["Bat", "Flying squirrel", "Penguin", "Ostrich"], fact: "Flying squirrels only glide. Bats really flap their wings and fly." },
+                { q: "What is a group of lions called?", a: ["A pride", "A pack", "A herd", "A school"], fact: "Wolves live in a pack, cows in a herd, and fish swim in a school." },
+                { q: "What is a baby frog called?", a: ["Tadpole", "Cub", "Hatchling", "Joey"], fact: "Tadpoles live underwater and breathe with gills. Then they grow legs and lungs!" },
+                { q: "Where do polar bears live?", a: ["The Arctic", "Antarctica", "The rainforest", "The desert"], fact: "Polar bears live near the North Pole. Penguins live far to the south, so they never meet in the wild." },
+                { q: "What is a baby kangaroo called?", a: ["Joey", "Kit", "Calf", "Pup"], fact: "A newborn joey is about the size of a jelly bean. It grows up inside its mom's pouch." },
+                { q: "Which bird can fly backward?", a: ["Hummingbird", "Eagle", "Owl", "Seagull"], fact: "Hummingbirds can hover and fly backward. Their wings beat so fast that they hum." },
+                { q: "Animals with a backbone are called...", a: ["Vertebrates", "Invertebrates", "Arachnids", "Carnivores"], fact: "Fish, frogs, snakes, birds, and people are all vertebrates. Bugs and jellyfish have no backbone." },
+                { q: "How does a snake smell things?", a: ["With its tongue", "With its tail", "With its ears", "With its scales"], fact: "A snake flicks its tongue to grab smells from the air." },
+                { q: "A shark's skeleton is not made of bone. What is it made of?", a: ["Cartilage", "Shell", "Muscle", "Scales"], fact: "Cartilage is the bendy stuff in your ears and the tip of your nose." },
+                { q: "What is the largest land animal alive today?", a: ["African elephant", "Hippopotamus", "Giraffe", "Grizzly bear"], fact: "An African elephant can weigh as much as four cars. Its trunk has thousands of muscles." },
+                { q: "A lizard is 'cold-blooded.' What does that mean?", a: ["The Sun warms its body", "Its blood is blue", "It lives in the snow", "It is always grumpy"], fact: "Reptiles can't make their own body heat like you can. That is why lizards sit in the sunshine." }
+            ],
+
+            world: [
+                { q: "What is the largest ocean on Earth?", a: ["Pacific Ocean", "Atlantic Ocean", "Indian Ocean", "Arctic Ocean"], fact: "The Pacific Ocean is bigger than all of the land on Earth put together!" },
+                { q: "How many continents are there?", a: ["7", "5", "6", "8"], fact: "They are Africa, Antarctica, Asia, Australia, Europe, North America, and South America." },
+                { q: "Which continent is the coldest?", a: ["Antarctica", "Asia", "Europe", "North America"], fact: "Antarctica is covered in ice more than a mile thick in some places. No one lives there all their life." },
+                { q: "What is the tallest mountain on Earth?", a: ["Mount Everest", "Mount Kilimanjaro", "Denali", "Mount Fuji"], fact: "Mount Everest is more than 29,000 feet tall. That's about 5 and a half miles up!" },
+                { q: "What is the largest rainforest in the world?", a: ["The Amazon", "The Congo", "The Everglades", "The Sahara"], fact: "The Amazon rainforest is in South America. Millions of kinds of plants and animals live there." },
+                { q: "What is the capital of the United States?", a: ["Washington, D.C.", "New York City", "Los Angeles", "Philadelphia"], fact: "The President lives in the White House in Washington, D.C." },
+                { q: "What is the capital of Florida?", a: ["Tallahassee", "Miami", "Orlando", "Tampa"], fact: "A capital is not always the biggest city. It's where the state's leaders meet." },
+                { q: "How many states are in the United States?", a: ["50", "48", "52", "13"], fact: "The flag has 50 stars, one for each state, and 13 stripes for the first 13 colonies." },
+                { q: "Which country is the biggest in the world?", a: ["Russia", "Canada", "China", "United States"], fact: "Russia is so wide that it has 11 time zones." },
+                { q: "In which country are the Great Pyramids of Giza?", a: ["Egypt", "Mexico", "Greece", "India"], fact: "The pyramids are about 4,500 years old. They were built as tombs for kings called pharaohs." },
+                { q: "The imaginary line around the middle of the Earth is called the...", a: ["Equator", "North Pole", "Border", "Horizon"], fact: "Places near the equator are warm all year long." },
+                { q: "If you are facing north, which direction is on your right?", a: ["East", "West", "South", "Up"], fact: "Go around a compass like a clock: North, East, South, West. Never Eat Soggy Waffles!" },
+                { q: "The giant Sahara Desert is on which continent?", a: ["Africa", "Asia", "Australia", "South America"], fact: "The Sahara is almost as big as the whole United States." },
+                { q: "Which country is shaped like a boot?", a: ["Italy", "France", "Japan", "Brazil"], fact: "Find Italy on a map. It looks like a boot kicking a ball!" },
+                { q: "What is the largest continent?", a: ["Asia", "Africa", "North America", "Europe"], fact: "More than half of all the people in the world live in Asia." },
+                { q: "Which ocean is between North America and Europe?", a: ["Atlantic Ocean", "Pacific Ocean", "Indian Ocean", "Southern Ocean"], fact: "Long ago, crossing the Atlantic by ship took weeks. A plane can do it in about 7 hours." },
+                { q: "Which of these is a country AND a continent?", a: ["Australia", "Africa", "Canada", "Iceland"], fact: "Australia is home to kangaroos, koalas, and the Great Barrier Reef." },
+                { q: "In which country would you find the Eiffel Tower?", a: ["France", "Italy", "England", "Spain"], fact: "The Eiffel Tower is in Paris. It was built in 1889 and is made of iron." },
+                { q: "Land with water on three sides is called a...", a: ["Peninsula", "Island", "Canyon", "Valley"], fact: "Florida is a peninsula! An island has water on every side." },
+                { q: "Which is the biggest state in the United States?", a: ["Alaska", "Texas", "California", "Florida"], fact: "Alaska is more than twice the size of Texas." },
+                { q: "Which continent has the most countries?", a: ["Africa", "Asia", "Europe", "South America"], fact: "Africa has 54 countries." },
+                { q: "Hot melted rock that pours out of a volcano is called...", a: ["Lava", "Magma", "Steam", "Ash"], fact: "It is called magma while it is still under the ground. Once it comes out, it is called lava." },
+                { q: "Which direction does the Sun rise in?", a: ["East", "West", "North", "South"], fact: "The Sun rises in the east and sets in the west because of the way the Earth spins." }
+            ],
+
+            science: [
+                { q: "When water turns into ice, what is it doing?", a: ["Freezing", "Melting", "Evaporating", "Boiling"], fact: "Water freezes at 32 degrees Fahrenheit. That is 0 degrees Celsius." },
+                { q: "Which gas do our bodies need from the air we breathe?", a: ["Oxygen", "Helium", "Carbon dioxide", "Steam"], fact: "We breathe in oxygen and breathe out carbon dioxide. Plants do the opposite!" },
+                { q: "Plants make their own food using sunlight. What is that called?", a: ["Photosynthesis", "Digestion", "Evaporation", "Hibernation"], fact: "Plants use sunlight, water, and air to make food. They also make the oxygen we breathe." },
+                { q: "How many bones does a grown-up have?", a: ["206", "26", "106", "602"], fact: "Babies are born with about 300 bones. Some of them join together as you grow." },
+                { q: "What is the biggest organ of your body?", a: ["Skin", "Heart", "Brain", "Stomach"], fact: "Your skin keeps germs out and holds everything in. It is always making new skin, too." },
+                { q: "How many colors are in a rainbow?", a: ["7", "5", "6", "10"], fact: "Red, orange, yellow, green, blue, indigo, violet. Remember them with the name ROY G. BIV." },
+                { q: "What makes a rainbow?", a: ["Sunlight shining through raindrops", "Paint in the clouds", "Lightning", "Wind blowing colors around"], fact: "Raindrops bend sunlight and split it into all of its colors." },
+                { q: "When water boils, it turns into water vapor. Which state of matter is that?", a: ["Gas", "Solid", "Liquid", "Ice"], fact: "Ice is a solid, water is a liquid, and water vapor is a gas. Same stuff, three states!" },
+                { q: "Sound is made when something...", a: ["Vibrates", "Melts", "Freezes", "Glows"], fact: "Vibrations travel through the air to your ears. Space has no air, so space is silent." },
+                { q: "Which of these will a magnet stick to?", a: ["An iron nail", "A penny", "Aluminum foil", "A plastic spoon"], fact: "Magnets don't stick to every metal. They stick to iron, nickel, and cobalt." },
+                { q: "Everything is made of tiny building blocks called...", a: ["Atoms", "Crumbs", "Pixels", "Bricks"], fact: "Atoms are so small that millions of them would fit across the dot on this letter i." },
+                { q: "All living things are made of tiny parts called...", a: ["Cells", "Seeds", "Shells", "Rocks"], fact: "Your body is made of trillions of cells. Most are too small to see without a microscope." },
+                { q: "Why do you see lightning before you hear thunder?", a: ["Light is faster than sound", "Sound is faster than light", "Thunder happens later", "Your eyes are closer than your ears"], fact: "Light is almost a million times faster than sound. Count the seconds between them to tell how far away the storm is." },
+                { q: "Rain, snow, sleet, and hail are all kinds of...", a: ["Precipitation", "Evaporation", "Temperature", "Gravity"], fact: "Precipitation is any water that falls from clouds." },
+                { q: "Which tool measures temperature?", a: ["Thermometer", "Ruler", "Scale", "Telescope"], fact: "'Thermo' means heat and 'meter' means measure." },
+                { q: "A playground slide is which simple machine?", a: ["Inclined plane", "Lever", "Pulley", "Wheel and axle"], fact: "An inclined plane is a ramp. Ramps make it easier to move heavy things up and down." },
+                { q: "A seesaw is which simple machine?", a: ["Lever", "Pulley", "Screw", "Wedge"], fact: "A lever is a bar that tips on a point. You can lift heavy things with one." },
+                { q: "What is your heart made of?", a: ["Muscle", "Bone", "Skin", "Cartilage"], fact: "Your heart is a muscle that never rests. It beats about 100,000 times every day." },
+                { q: "What is the hardest natural material on Earth?", a: ["Diamond", "Gold", "Iron", "Granite"], fact: "Diamonds are made of carbon. So is the gray stuff inside your pencil!" },
+                { q: "Why do we have seasons?", a: ["Earth is tilted", "The Sun gets hotter and colder", "Clouds block the Sun", "The Moon moves away"], fact: "Earth leans to one side. When your half of the Earth leans toward the Sun, it's summer." },
+                { q: "A puddle dries up on a sunny day. Where did the water go?", a: ["It evaporated into the air", "It froze", "It turned into dirt", "It disappeared forever"], fact: "The water turned into a gas you can't see. Later it can make clouds and fall as rain. That's the water cycle." },
+                { q: "Which material lets electricity flow through it easily?", a: ["Copper wire", "Rubber", "Plastic", "Glass"], fact: "Metals like copper are conductors. That's why wires are metal on the inside and plastic on the outside." },
+                { q: "Which part of a plant drinks up water from the soil?", a: ["Roots", "Flowers", "Leaves", "Seeds"], fact: "Roots also hold the plant in the ground so it doesn't blow away." }
+            ],
+
+            words: [
+                { q: "Which word means the same as 'enormous'?", a: ["Huge", "Tiny", "Quick", "Quiet"], fact: "Words that mean the same thing are called synonyms. Gigantic and colossal are synonyms for enormous, too!" },
+                { q: "Which word is the opposite of 'ancient'?", a: ["Modern", "Old", "Dusty", "Huge"], fact: "Opposites are called antonyms. Ancient means very, very old." },
+                { q: "Which word is spelled correctly?", a: ["because", "becuase", "becaus", "becawse"], fact: "Try this trick: Big Elephants Can Always Understand Small Elephants. B-E-C-A-U-S-E." },
+                { q: "Which word is spelled correctly?", a: ["friend", "freind", "frend", "friand"], fact: "A friend is with you until the END. Fri-END!" },
+                { q: "Which word is a noun?", a: ["rocket", "zoom", "shiny", "quickly"], fact: "A noun is a person, place, or thing." },
+                { q: "Which word is a verb?", a: ["explore", "planet", "bright", "galaxy"], fact: "A verb is an action word. It is something you can do." },
+                { q: "Which word is an adjective?", a: ["gigantic", "jump", "dinosaur", "slowly"], fact: "An adjective describes a noun. A gigantic dinosaur!" },
+                { q: "What is the plural of 'wolf'?", a: ["wolves", "wolfs", "wolfes", "wolvs"], fact: "For many words that end in f, change the f to v and add es. Leaf becomes leaves, too." },
+                { q: "Yesterday the rocket ___ to the Moon.", a: ["flew", "flyed", "flied", "flown"], fact: "'Fly' is a tricky verb. Today I fly, yesterday I flew, and I have flown many times." },
+                { q: "Which one is a compound word?", a: ["spaceship", "planet", "rocket", "galaxy"], fact: "A compound word is two words put together. Space + ship = spaceship." },
+                { q: "___ going to launch the rocket.", a: ["They're", "Their", "There", "Theyre"], fact: "They're means 'they are.' Their means it belongs to them. There is a place." },
+                { q: "In the word 'rebuild,' what does 're' mean?", a: ["Again", "Not", "Before", "Under"], fact: "'Re' at the start of a word is a prefix. Redo, replay, and reread all mean to do it again." },
+                { q: "In the word 'unhappy,' what does 'un' mean?", a: ["Not", "Very", "Again", "A little"], fact: "Unlock, unfair, untie. The prefix 'un' flips a word to its opposite." },
+                { q: "How many syllables are in the word 'astronomer'?", a: ["4", "2", "3", "5"], fact: "Clap it out: as - tron - o - mer." },
+                { q: "Which word means the same as 'brave'?", a: ["Courageous", "Afraid", "Sleepy", "Silly"], fact: "Being courageous doesn't mean you are never scared. It means you do the right thing anyway." },
+                { q: "What does 'fragile' mean?", a: ["Easy to break", "Very heavy", "Really fast", "Hard to find"], fact: "Eggs and glass are fragile. Boxes with fragile things inside often say 'Handle with care.'" },
+                { q: "What does it mean to 'predict' something?", a: ["Say what you think will happen", "Remember what happened", "Draw a picture of it", "Forget about it"], fact: "Scientists make predictions and then test them to see if they were right." },
+                { q: "Which word comes first in ABC order?", a: ["cloud", "comet", "cosmos", "crater"], fact: "They all start with c, so look at the second letter: L comes before O and R." },
+                { q: "Which word sounds the same as 'night'?", a: ["knight", "note", "neat", "knit"], fact: "Words that sound the same but are spelled differently are called homophones. The k in knight is silent." },
+                { q: "Which is the short way to write 'do not'?", a: ["don't", "do'nt", "dont'", "dont"], fact: "That is a contraction. The apostrophe goes where the missing letter used to be." },
+                { q: "A story that is made up and not real is called...", a: ["Fiction", "Nonfiction", "A biography", "A dictionary"], fact: "Nonfiction books are about real things. A biography is the true story of a person's life." },
+                { q: "The person who writes a book is the...", a: ["Author", "Illustrator", "Librarian", "Narrator"], fact: "The author writes the words and the illustrator makes the pictures." },
+                { q: "Which sentence should end with a question mark?", a: ["Where is the dinosaur", "I see a dinosaur", "Look out for the dinosaur", "The dinosaur is green"], fact: "Asking sentences end with a question mark. Many start with who, what, where, when, why, or how." }
+            ]
+        };
+
+        // =========================================
+        // 3. THE DINO CREW (one hatches after every mission)
+        // "tint" changes the color of the emoji.
+        // =========================================
+        const DINOS = [
+            { id: "trex",    name: "T. rex",          emoji: "🦖", tint: 0,   fact: "Tyrannosaurus rex means 'tyrant lizard king.' Its bite was one of the strongest of any land animal ever." },
+            { id: "trike",   name: "Triceratops",     emoji: "🦕", tint: 300, fact: "Triceratops had three horns and a giant frill. Its skull could be 8 feet long!" },
+            { id: "stego",   name: "Stegosaurus",     emoji: "🦕", tint: 60,  fact: "Stegosaurus was as big as a bus, but its brain was only about the size of a lime." },
+            { id: "raptor",  name: "Velociraptor",    emoji: "🦖", tint: 200, fact: "Velociraptor means 'speedy thief.' It was the size of a turkey and had feathers." },
+            { id: "brachio", name: "Brachiosaurus",   emoji: "🦕", tint: 0,   fact: "Brachiosaurus had front legs longer than its back legs, so its back sloped like a slide." },
+            { id: "ankylo",  name: "Ankylosaurus",    emoji: "🦕", tint: 240, fact: "Ankylosaurus was built like a tank, with bony armor and a club on its tail." },
+            { id: "spino",   name: "Spinosaurus",     emoji: "🦖", tint: 270, fact: "Spinosaurus was longer than T. rex. The sail on its back was as tall as a grown-up." },
+            { id: "diplo",   name: "Diplodocus",      emoji: "🦕", tint: 150, fact: "Diplodocus was longer than two school buses. It may have cracked its tail like a whip." },
+            { id: "para",    name: "Parasaurolophus", emoji: "🦖", tint: 100, fact: "Parasaurolophus had a long hollow crest on its head. It may have used it to honk like a trumpet." },
+            { id: "pachy",   name: "Pachycephalosaurus", emoji: "🦖", tint: 320, fact: "Pachycephalosaurus means 'thick-headed lizard.' The bone on top of its head was about 9 inches thick!" },
+            { id: "allo",    name: "Allosaurus",      emoji: "🦖", tint: 45,  fact: "Allosaurus was a top hunter in the Jurassic, millions of years before T. rex was around." },
+            { id: "micro",   name: "Microraptor",     emoji: "🦖", tint: 180, fact: "Microraptor was the size of a crow and had four wings. Its feathers were shiny black." }
+        ];
+
+        // Things the game says after an answer
+        const CHEERS = ["Stellar! 🌟", "ROAR-some! 🦖", "Blast off! 🚀", "Out of this world! 🪐", "Dino-mite! 💥", "Super brain! 🧠", "You nailed it! 🎯"];
+        const OOPS = ["Not quite! 🛟", "Good try! 💪", "Almost! 🛰️", "So close! ☄️"];
+
+        const MATH_LEVEL_NAMES = ["", "Cadet", "Explorer", "Pilot", "Captain", "Commander"];
+
+        // =========================================
+        // 4. SAVING (so stars and dinos are still here tomorrow)
+        // =========================================
+        const SAVE_KEY = "luke-brain-blast-v1";
+
+        function blankSave() {
+            return { stars: {}, crew: [], seen: {}, mathLevel: 2, sound: true };
+        }
+
+        function loadSave() {
+            let data = blankSave();
+            try {
+                const raw = localStorage.getItem(SAVE_KEY);
+                if (raw) data = Object.assign(data, JSON.parse(raw));
+            } catch (e) { /* If saving is turned off, the game still works */ }
+            return data;
+        }
+
+        function storeSave() {
+            try {
+                localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+            } catch (e) { /* Same as above */ }
+        }
+
+        let save = loadSave();
+        let game = null;      // The mission being played right now
+        let current = null;   // The question on the screen right now
+
+        // =========================================
+        // 5. LITTLE HELPERS
+        // =========================================
+        function $(id) { return document.getElementById(id); }
+
+        // A random whole number from low to high
+        function rand(low, high) {
+            return Math.floor(Math.random() * (high - low + 1)) + low;
+        }
+
+        function pick(list) { return list[rand(0, list.length - 1)]; }
+
+        // Mixes up a list (and gives back a new one)
+        function shuffle(list) {
+            const copy = list.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = rand(0, i);
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showScreen(name) {
+            ["home", "quiz", "result"].forEach(s => {
+                $(s + "-screen").classList.toggle("hidden", s !== name);
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function topicById(id) { return TOPICS.find(t => t.id === id); }
+
+        // Makes 3 stars, with the ones not earned yet faded out
+        function starString(count) {
+            let html = "";
+            for (let i = 1; i <= 3; i++) {
+                html += '<span class="' + (i <= count ? "" : "dim") + '">⭐</span>';
+            }
+            return html;
+        }
+
+        // =========================================
+        // 6. SOUNDS (little beeps made by the computer)
+        // =========================================
+        let audio = null;
+
+        // notes is a list like [pitch, when it starts, how long it lasts]
+        function playNotes(notes) {
+            if (!save.sound) return;
+            try {
+                audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+                if (audio.state === "suspended") audio.resume();
+                notes.forEach(([pitch, start, length]) => {
+                    const osc = audio.createOscillator();
+                    const vol = audio.createGain();
+                    const t = audio.currentTime + start;
+                    osc.type = "triangle";
+                    osc.frequency.value = pitch;
+                    vol.gain.setValueAtTime(0.0001, t);
+                    vol.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+                    vol.gain.exponentialRampToValueAtTime(0.0001, t + length);
+                    osc.connect(vol);
+                    vol.connect(audio.destination);
+                    osc.start(t);
+                    osc.stop(t + length + 0.05);
+                });
+            } catch (e) { /* No sound on this device. That's okay! */ }
+        }
+
+        function toggleSound() {
+            save.sound = !save.sound;
+            storeSave();
+            drawHome();
+            playNotes([[660, 0, 0.15]]);
+        }
+
+        // =========================================
+        // 7. THE HOME SCREEN
+        // =========================================
+        function drawHome() {
+            // Mission buttons
+            const grid = $("topic-grid");
+            grid.innerHTML = "";
+            let total = 0;
+            TOPICS.forEach(topic => {
+                const stars = save.stars[topic.id] || 0;
+                total += stars;
+                const btn = document.createElement("button");
+                btn.className = "topic-btn";
+                btn.style.setProperty("--topic-color", topic.color);
+                btn.innerHTML = '<span class="topic-emoji">' + topic.emoji + "</span>" + topic.name +
+                                '<span class="topic-stars">' + starString(stars) + "</span>";
+                btn.onclick = () => startMission(topic.id);
+                grid.appendChild(btn);
+            });
+            $("star-total").innerText = "⭐ Stars: " + total + " out of " + (TOPICS.length * 3) +
+                "   •   🔢 Math level: " + MATH_LEVEL_NAMES[save.mathLevel];
+
+            // Dino crew
+            const crew = $("crew-grid");
+            crew.innerHTML = "";
+            DINOS.forEach(dino => {
+                const have = save.crew.includes(dino.id);
+                const card = document.createElement("button");
+                card.className = "crew-card" + (have ? "" : " locked");
+                if (have) {
+                    card.innerHTML = '<span class="crew-emoji" style="filter: hue-rotate(' + dino.tint + 'deg)">' +
+                                     dino.emoji + "</span>" + dino.name;
+                    card.onclick = () => { $("crew-info").innerText = dino.name + ": " + dino.fact; };
+                } else {
+                    card.innerHTML = '<span class="crew-emoji">🥚</span>???';
+                    card.onclick = () => { $("crew-info").innerText = "Finish a mission to hatch this egg!"; };
+                }
+                crew.appendChild(card);
+            });
+            $("crew-info").innerText = save.crew.length === DINOS.length
+                ? "You hatched the WHOLE crew! Tap a dino to learn about it."
+                : "Dinos hatched: " + save.crew.length + " out of " + DINOS.length + ". Tap a dino to learn about it!";
+
+            $("sound-btn").innerText = save.sound ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+        }
+
+        function showHome() {
+            game = null;
+            drawHome();
+            showScreen("home");
+        }
+
+        function startOver() {
+            if (!confirm("Erase ALL your stars and dinos and start over?")) return;
+            save = blankSave();
+            storeSave();
+            drawHome();
+        }
+
+        // =========================================
+        // 8. PICKING QUESTIONS FOR A MISSION
+        // =========================================
+
+        // Picks questions you haven't seen lately, so every mission is fresh
+        function pickQuestions(topicId, howMany) {
+            const pool = QUESTIONS[topicId];
+            let seen = (save.seen[topicId] || []).filter(i => i < pool.length);
+            const all = pool.map((q, i) => i);
+            let chosen = shuffle(all.filter(i => !seen.includes(i))).slice(0, howMany);
+
+            // Seen them all? Start the pile over.
+            if (chosen.length < howMany) {
+                seen = [];
+                const extra = shuffle(all.filter(i => !chosen.includes(i))).slice(0, howMany - chosen.length);
+                chosen = chosen.concat(extra);
+            }
+            save.seen[topicId] = seen.concat(chosen);
+
+            return chosen.map(i => ({
+                q: pool[i].q,
+                correct: pool[i].a[0],
+                choices: shuffle(pool[i].a),
+                fact: pool[i].fact,
+                topicId: topicId,
+                missed: false
+            }));
+        }
+
+        function buildQueue(topicId) {
+            // Math questions get made up right when they are asked (see section 10)
+            const mathSlot = () => ({ isMath: true, topicId: "math", missed: false });
+
+            if (topicId === "math") {
+                return Array.from({ length: QUESTIONS_PER_MISSION }, mathSlot);
+            }
+            if (topicId === "mix") {
+                const others = shuffle(Object.keys(QUESTIONS));
+                let queue = [mathSlot(), mathSlot()];
+                for (let i = 0; queue.length < QUESTIONS_PER_MISSION; i++) {
+                    queue = queue.concat(pickQuestions(others[i % others.length], 1));
+                }
+                return shuffle(queue);
+            }
+            return pickQuestions(topicId, QUESTIONS_PER_MISSION);
+        }
+
+        // =========================================
+        // 9. PLAYING A MISSION
+        // =========================================
+        function startMission(topicId) {
+            const queue = buildQueue(topicId);
+            game = {
+                topicId: topicId,
+                queue: queue,
+                total: queue.length,
+                done: 0,          // Questions answered correctly so far
+                firstTry: 0,      // Questions answered correctly on the first try
+                streak: 0,
+                bestStreak: 0,
+                mathRun: 0,       // Math answers right in a row (for leveling up)
+                locked: false
+            };
+            storeSave();
+
+            // Draw the stops along the rocket track
+            const topic = topicById(topicId);
+            const stops = $("stops");
+            stops.innerHTML = "";
+            for (let i = 0; i <= game.total; i++) {
+                const stop = document.createElement("span");
+                stop.className = "stop" + (i === 0 || i === game.total ? " end" : "");
+                stop.innerText = i === 0 ? "🌍" : (i === game.total ? topic.goal : "•");
+                stops.appendChild(stop);
+            }
+            $("hud-topic").innerText = topic.emoji + " " + topic.name;
+
+            showScreen("quiz");
+            showQuestion();
+        }
+
+        function showQuestion() {
+            current = game.queue[0];
+            game.locked = false;
+
+            // Make up a brand-new math problem if this is a math slot
+            if (current.isMath && !current.q) {
+                Object.assign(current, makeMathQuestion(save.mathLevel));
+            }
+
+            const number = Math.min(game.done + 1, game.total);
+            $("hud-count").innerText = current.missed
+                ? "Second chance! 🔁"
+                : "Question " + number + " of " + game.total;
+            $("hud-streak").innerText = game.streak >= 2 ? "🔥 " + game.streak + " in a row!" : "";
+            $("rocket").style.setProperty("--progress", game.done / game.total);
+
+            $("question-text").innerText = current.q;
+
+            const box = $("answers");
+            box.innerHTML = "";
+            current.choices.forEach(choice => {
+                const btn = document.createElement("button");
+                btn.className = "answer-btn";
+                btn.innerText = choice;
+                btn.dataset.choice = choice;
+                btn.onclick = () => checkAnswer(btn, choice);
+                box.appendChild(btn);
+            });
+
+            $("feedback").classList.add("hidden");
+        }
+
+        function checkAnswer(button, choice) {
+            if (game.locked) return;   // Only one answer per question!
+            game.locked = true;
+
+            const right = (choice === current.correct);
+            let extra = "";
+            game.queue.shift();
+
+            // Show which answer was right
+            document.querySelectorAll(".answer-btn").forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.choice === current.correct) btn.classList.add("correct");
+            });
+
+            if (right) {
+                game.done++;
+                game.streak++;
+                game.bestStreak = Math.max(game.bestStreak, game.streak);
+                if (!current.missed) game.firstTry++;
+
+                // Light up the stop the rocket just reached
+                const stop = $("stops").children[game.done];
+                if (game.done < game.total) stop.innerText = "⭐";
+                $("rocket").style.setProperty("--progress", game.done / game.total);
+
+                // Two math answers right in a row = harder math!
+                if (current.isMath && !current.missed) {
+                    game.mathRun++;
+                    if (game.mathRun >= 2 && save.mathLevel < 5) {
+                        save.mathLevel++;
+                        game.mathRun = 0;
+                        extra = " ⬆️ Math level up: " + MATH_LEVEL_NAMES[save.mathLevel] + "!";
+                    }
+                }
+                playNotes([[523, 0, 0.12], [784, 0.12, 0.2]]);
+            } else {
+                button.classList.add("wrong");
+                game.streak = 0;
+
+                // A missed math question makes the next ones a little easier
+                if (current.isMath && !current.missed) {
+                    game.mathRun = 0;
+                    if (save.mathLevel > 1) save.mathLevel--;
+                }
+
+                // Missed questions come back at the end for a second chance
+                current.missed = true;
+                current.choices = shuffle(current.choices);
+                game.queue.push(current);
+                playNotes([[220, 0, 0.25]]);
+            }
+            storeSave();
+
+            // Show the feedback box with the cool fact
+            const title = $("feedback-title");
+            title.classList.toggle("oops", !right);
+            title.innerText = right
+                ? pick(CHEERS) + extra
+                : pick(OOPS) + " The answer is: " + current.correct;
+            $("feedback-fact").innerText = (current.isMath ? "💡 Math trick: " : "💡 Did you know? ") + current.fact;
+            $("next-btn").innerText = game.queue.length === 0 ? "Finish mission 🏁" : "Next ➡️";
+            $("feedback").classList.remove("hidden");
+            $("next-btn").focus();
+            $("next-btn").scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+
+        function nextQuestion() {
+            if (!game) return;
+            if (game.queue.length === 0) {
+                finishMission();
+            } else {
+                showQuestion();
+            }
+        }
+
+        function quitMission() {
+            if (confirm("Quit this mission and go back?")) showHome();
+        }
+
+        function playAgain() {
+            startMission(game.topicId);
+        }
+
+        function finishMission() {
+            // Stars come from how many you got on the FIRST try
+            let stars = 1;
+            if (game.firstTry >= game.total - 3) stars = 2;
+            if (game.firstTry >= game.total - 1) stars = 3;
+
+            save.stars[game.topicId] = Math.max(save.stars[game.topicId] || 0, stars);
+
+            // Hatch a new dino if there are any eggs left
+            const eggs = DINOS.filter(d => !save.crew.includes(d.id));
+            const hatched = eggs.length > 0 ? pick(eggs) : null;
+            if (hatched) save.crew.push(hatched.id);
+            storeSave();
+
+            const titles = ["", "Mission complete! 🛬", "Great flying, Commander! 🧑‍🚀", "PERFECT LANDING! 🏆"];
+            $("result-title").innerText = titles[stars];
+            $("result-stars").innerHTML = starString(stars);
+            $("result-score").innerText = "You got " + game.firstTry + " out of " + game.total +
+                " on the first try. Best streak: " + game.bestStreak + " in a row!";
+
+            const box = $("hatch-box");
+            if (hatched) {
+                box.innerHTML = '<span class="hatch-emoji" style="filter: hue-rotate(' + hatched.tint + 'deg)">' +
+                                hatched.emoji + "</span>";
+                const text = document.createElement("div");
+                const aOrAn = /^[AEIOU]/.test(hatched.name) ? "An " : "A ";
+                text.innerText = "🥚 CRACK! " + aOrAn + hatched.name + " hatched and joined your crew! " + hatched.fact;
+                box.appendChild(text);
+            } else {
+                box.innerText = "🦖 Your whole dino crew is cheering for you! Can you get 3 stars on every mission?";
+            }
+
+            showScreen("result");
+            playNotes([[523, 0, 0.15], [659, 0.15, 0.15], [784, 0.3, 0.15], [1047, 0.45, 0.4]]);
+            celebrate();
+        }
+
+        // Makes emoji rain down the screen
+        function celebrate() {
+            const emoji = ["⭐", "🚀", "🦖", "🦕", "🌟", "🪐"];
+            for (let i = 0; i < 24; i++) {
+                const piece = document.createElement("div");
+                piece.className = "confetti";
+                piece.innerText = pick(emoji);
+                piece.style.left = rand(0, 95) + "vw";
+                piece.style.animationDelay = (Math.random() * 1.2) + "s";
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4500);
+            }
+        }
+
+        // =========================================
+        // 10. THE MATH MACHINE
+        // Makes up a new math problem every time.
+        // Level 1 is the easiest and level 5 is the hardest.
+        // =========================================
+
+        // Each maker gives back: q (question), n (the right number),
+        // close (wrong answers that are easy to mix up), fact (how to solve it)
+        const MATH_MAKERS = {
+            1: [
+                function addSmall() {
+                    const a = rand(4, 9), b = rand(4, 9);
+                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [],
+                             fact: a + " + " + b + " = " + (a + b) + ". Start at the bigger number and count up." };
+                },
+                function subtractSmall() {
+                    const b = rand(3, 9), n = rand(4, 9), a = b + n;
+                    return { q: "What is " + a + " − " + b + "?", n: n, close: [],
+                             fact: a + " − " + b + " = " + n + ". Check it by adding: " + n + " + " + b + " = " + a + "." };
+                },
+                function doubles() {
+                    const a = rand(6, 12);
+                    return { q: "What is double " + a + "?", n: a * 2, close: [a + 2],
+                             fact: "Double means add it to itself: " + a + " + " + a + " = " + (a * 2) + "." };
+                }
+            ],
+            2: [
+                function addTwoDigit() {
+                    const a = rand(12, 58), b = rand(11, Math.min(39, 99 - a));
+                    const tens = Math.floor(a / 10) * 10 + Math.floor(b / 10) * 10, ones = a % 10 + b % 10;
+                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [a + b + 10, a + b - 10],
+                             fact: "Add the tens (" + tens + "), then the ones (" + ones + "): " + tens + " + " + ones + " = " + (a + b) + "." };
+                },
+                function subtractTwoDigit() {
+                    const a = rand(40, 99), b = rand(11, a - 10);
+                    return { q: "What is " + a + " − " + b + "?", n: a - b, close: [a - b + 10, a - b - 10],
+                             fact: a + " − " + b + " = " + (a - b) + ". Check it by adding: " + (a - b) + " + " + b + " = " + a + "." };
+                },
+                function skipCount() {
+                    const step = pick([2, 3, 5, 10]), start = step * rand(1, 6);
+                    const list = [0, 1, 2, 3].map(i => start + step * i);
+                    const n = start + step * 4;
+                    return { q: "What comes next?  " + list.join(", ") + ", __", n: n, close: [n + 1, n - 1, n + step],
+                             fact: "The pattern is counting by " + step + "s, so " + list[3] + " + " + step + " = " + n + "." };
+                },
+                function tenMoreOrLess() {
+                    const a = rand(23, 189), more = Math.random() < 0.5;
+                    const n = more ? a + 10 : a - 10;
+                    return { q: "What is 10 " + (more ? "more" : "less") + " than " + a + "?", n: n, close: [more ? a + 1 : a - 1, more ? a - 10 : a + 10],
+                             fact: "Only the tens digit changes. " + a + (more ? " + 10 = " : " − 10 = ") + n + "." };
+                }
+            ],
+            3: [
+                function timesEasy() {
+                    const a = pick([2, 3, 4, 5, 10]), b = rand(2, 10), n = a * b;
+                    const groups = a <= 5 ? ": " + Array(a).fill(b).join(" + ") + " = " + n + "." : ". That's " + n + ".";
+                    return { q: "What is " + a + " × " + b + "?", n: n, close: [a + b, a * (b + 1), a * (b - 1)],
+                             fact: a + " × " + b + " means " + a + " groups of " + b + groups };
+                },
+                function addThree() {
+                    const a = rand(5, 25), b = rand(5, 25), c = rand(5, 25);
+                    return { q: "What is " + a + " + " + b + " + " + c + "?", n: a + b + c, close: [a + b + c + 10, a + b + c - 10],
+                             fact: "Add two first, then the last one: " + a + " + " + b + " = " + (a + b) + ", and " + (a + b) + " + " + c + " = " + (a + b + c) + "." };
+                },
+                function halfOf() {
+                    const n = rand(10, 50), whole = n * 2;
+                    return { q: "What is half of " + whole + "?", n: n, close: [n + 5, n - 5, n + 10],
+                             fact: "Half means two equal groups. " + n + " + " + n + " = " + whole + ", so half of " + whole + " is " + n + "." };
+                },
+                function coins() {
+                    const q = rand(1, 3), d = rand(1, 4), k = rand(0, 3);
+                    const n = q * 25 + d * 10 + k * 5;
+                    const say = (count, name) => count + " " + name + (count === 1 ? "" : "s");
+                    const list = [say(q, "quarter"), say(d, "dime")].concat(k > 0 ? [say(k, "nickel")] : []);
+                    const words = list.length === 3 ? list[0] + ", " + list[1] + ", and " + list[2] : list.join(" and ");
+                    const sum = [q * 25, d * 10].concat(k > 0 ? [k * 5] : []).join(" + ");
+                    return { q: "How many cents is " + words + "?", n: n, unit: "¢", close: [n + 5, n - 5, n + 10, n - 10],
+                             fact: "A quarter is 25¢, a dime is 10¢, and a nickel is 5¢. " + sum + " = " + n + "¢." };
+                },
+                function placeValue() {
+                    const digits = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 3);
+                    const number = digits[0] * 100 + digits[1] * 10 + digits[2];
+                    const spot = rand(0, 2), d = digits[spot];
+                    const n = d * [100, 10, 1][spot];
+                    return { q: "In the number " + number + ", how much is the " + d + " worth?", n: n, close: [d, d * 10, d * 100],
+                             fact: number + " = " + (digits[0] * 100) + " + " + (digits[1] * 10) + " + " + digits[2] + ". The " + d + " is in the " + ["hundreds", "tens", "ones"][spot] + " place." };
+                }
+            ],
+            4: [
+                function timesTable() {
+                    const a = rand(3, 9), b = rand(3, 9), n = a * b;
+                    return { q: "What is " + a + " × " + b + "?", n: n, close: [a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b],
+                             fact: a + " × " + b + " = " + n + ". It's the same as " + b + " × " + a + "!" };
+                },
+                function divide() {
+                    const a = rand(2, 9), b = rand(2, 10), total = a * b;
+                    return { q: "What is " + total + " ÷ " + a + "?", n: b, close: [b + 1, b - 1, a],
+                             fact: total + " ÷ " + a + " = " + b + " because " + a + " × " + b + " = " + total + "." };
+                },
+                function addThreeDigit() {
+                    const a = rand(120, 560), b = rand(115, 430);
+                    return { q: "What is " + a + " + " + b + "?", n: a + b, close: [a + b + 10, a + b - 10, a + b + 100, a + b - 100],
+                             fact: "Add the hundreds, then the tens, then the ones. " + a + " + " + b + " = " + (a + b) + "." };
+                },
+                function subtractThreeDigit() {
+                    const a = rand(200, 900), b = rand(25, a - 50);
+                    return { q: "What is " + a + " − " + b + "?", n: a - b, close: [a - b + 10, a - b - 10, a - b + 100],
+                             fact: a + " − " + b + " = " + (a - b) + ". Check it by adding: " + (a - b) + " + " + b + " = " + a + "." };
+                },
+                function missingNumber() {
+                    const a = rand(12, 60), n = rand(11, 40), total = a + n;
+                    return { q: "What number goes in the blank?  " + a + " + __ = " + total, n: n, close: [n + 10, n - 10, total + a],
+                             fact: "Subtract to find the missing part: " + total + " − " + a + " = " + n + "." };
+                }
+            ],
+            5: [
+                function timesBig() {
+                    const a = rand(12, 25), b = rand(3, 6), n = a * b;
+                    const tens = Math.floor(a / 10) * 10, ones = a % 10;
+                    const trick = ones === 0
+                        ? a + " × " + b + " = " + n + "."
+                        : "Break it apart: " + tens + " × " + b + " = " + (tens * b) + " and " + ones + " × " + b + " = " + (ones * b) + ". Then " + (tens * b) + " + " + (ones * b) + " = " + n + ".";
+                    return { q: "What is " + a + " × " + b + "?", n: n, close: [n + b, n - b, n + 10, n - 10], fact: trick };
+                },
+                function fractionOf() {
+                    const parts = pick([3, 4, 5]), n = rand(2, 10), whole = parts * n;
+                    const name = { 3: "one-third", 4: "one-fourth", 5: "one-fifth" }[parts];
+                    return { q: "What is " + name + " of " + whole + "?", n: n, close: [n + 1, n - 1, whole - parts, parts],
+                             fact: "Split " + whole + " into " + parts + " equal groups: " + whole + " ÷ " + parts + " = " + n + "." };
+                },
+                function rocketSeats() {
+                    const rows = rand(3, 6), seats = rand(4, 8), empty = rand(2, 7), n = rows * seats - empty;
+                    return { q: "A rocket has " + rows + " rows with " + seats + " seats in each row. " + empty + " seats are empty. How many astronauts are on board?",
+                             n: n, close: [rows * seats, rows * seats + empty, rows + seats - empty],
+                             fact: "First multiply: " + rows + " × " + seats + " = " + (rows * seats) + " seats. Then subtract: " + (rows * seats) + " − " + empty + " = " + n + "." };
+                },
+                function moonRocks() {
+                    const friends = rand(3, 8), each = rand(3, 6), left = rand(5, 30), total = friends * each + left;
+                    return { q: "A space dino has " + total + " moon rocks. It gives " + each + " rocks to each of its " + friends + " friends. How many rocks does it have left?",
+                             n: left, close: [total - each, total - friends, friends * each],
+                             fact: "First multiply: " + friends + " × " + each + " = " + (friends * each) + " rocks given away. Then subtract: " + total + " − " + (friends * each) + " = " + left + "." };
+                },
+                function doublingPattern() {
+                    const start = pick([2, 3, 5]);
+                    const list = [start, start * 2, start * 4, start * 8], n = start * 16;
+                    return { q: "What comes next?  " + list.join(", ") + ", __", n: n, close: [list[3] + list[2], list[3] + start, n + start],
+                             fact: "Each number is double the one before it. " + list[3] + " + " + list[3] + " = " + n + "." };
+                },
+                function timesHundred() {
+                    const a = rand(12, 99), by = pick([10, 100]);
+                    return { q: "What is " + a + " × " + by + "?", n: a * by, close: [a * by * 10, a * by / 10, a + by],
+                             fact: "When you multiply by " + by + ", every digit slides over " + (by === 10 ? "one place" : "two places") + ". " + a + " × " + by + " = " + (a * by) + "." };
+                }
+            ]
+        };
+
+        function makeMathQuestion(level) {
+            const made = pick(MATH_MAKERS[level])();
+            const unit = made.unit || "";
+
+            // Collect 3 wrong answers: first the easy-to-mix-up ones, then nearby numbers
+            const wrong = [];
+            const tryAdd = value => {
+                if (wrong.length < 3 && Number.isInteger(value) && value >= 0 &&
+                    value !== made.n && !wrong.includes(value)) {
+                    wrong.push(value);
+                }
+            };
+            shuffle(made.close).slice(0, 2).forEach(tryAdd);
+            shuffle([made.n + 1, made.n - 1, made.n + 2, made.n - 2, made.n + 10, made.n - 10]).forEach(tryAdd);
+            for (let step = 3; wrong.length < 3; step++) tryAdd(made.n + step);
+
+            return {
+                q: made.q,
+                correct: made.n + unit,
+                choices: shuffle([made.n].concat(wrong)).map(value => value + unit),
+                fact: made.fact
+            };
+        }
+
+        // =========================================
+        // 11. KEYBOARD SHORTCUTS (press 1, 2, 3, or 4 to answer)
+        // =========================================
+        document.addEventListener("keydown", event => {
+            if (!game || $("quiz-screen").classList.contains("hidden")) return;
+            const spot = ["1", "2", "3", "4"].indexOf(event.key);
+            const buttons = document.querySelectorAll(".answer-btn");
+            if (spot >= 0 && buttons[spot] && !game.locked) buttons[spot].click();
+        });
+
+        // =========================================
+        // 12. STARTUP
+        // =========================================
+        drawHome();
+    </script>
+</body>
+</html>
