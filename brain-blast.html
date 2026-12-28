@@ -81,41 +81,251 @@
 
         .dim { opacity: 0.25; }
 
-        /* --- DINO CREW --- */
-        .crew-grid {
+        /* --- DINO ZONE (the two big buttons on the home screen) --- */
+        .zone-grid {
             display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 10px;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
         }
 
-        .game .crew-card {
+        .game .zone-btn {
             background: #0b0c10;
-            color: #c5c6c7;
-            border: 2px solid #45a29e;
-            border-radius: 16px;
-            padding: 8px 2px;
-            font-size: 12px;
+            color: #ffffff;
+            border: 3px solid #7bd957;
+            border-radius: 20px;
+            padding: 10px;
+            font-size: 21px;
             font-weight: bold;
-            min-height: 86px;
+        }
+
+        .zone-art { display: block; width: 150px; max-width: 80%; margin: 0 auto; }
+        .zone-note { display: block; font-size: 15px; font-weight: normal; color: #c5c6c7; margin-top: 4px; }
+
+        /* Every dino picture fills the box it is put in */
+        .dino-art { display: block; width: 100%; height: auto; }
+
+        /* --- DINO ALBUM --- */
+        .album-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .game .album-card {
+            position: relative;
+            background: linear-gradient(#bfe3f5 58%, #cfeab4 58%);
+            color: #0b0c10;
+            border: 3px solid #7bd957;
+            border-radius: 18px;
+            padding: 6px 4px 8px;
+            font-size: 15px;
+            font-weight: bold;
             overflow-wrap: anywhere; /* Lets long names like Pachycephalosaurus wrap */
         }
 
-        .game .crew-card.locked {
-            border-style: dashed;
-            opacity: 0.6;
+        /* A dino you haven't hatched yet is just a shadow */
+        .game .album-card.locked {
+            background: #0b0c10;
+            color: #8a9199;
+            border: 3px dashed #45a29e;
+        }
+        .album-card.locked .dino-art { filter: brightness(0) invert(0.3); }
+
+        .album-crown { position: absolute; top: 2px; right: 6px; font-size: 22px; }
+
+        /* --- ONE DINO'S PAGE --- */
+        .dino-top {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 16px;
+            align-items: center;
+            text-align: left;
         }
 
-        .crew-emoji {
-            display: block;
-            font-size: 36px;
+        #dino-art {
+            background: linear-gradient(#bfe3f5 62%, #cfeab4 62%);
+            border: 3px solid #7bd957;
+            border-radius: 18px;
+            padding: 6px;
         }
 
-        #crew-info {
-            min-height: 48px;
-            margin-top: 12px;
+        #dino-name { font-size: 30px; margin: 0; overflow-wrap: anywhere; }
+        #dino-say { color: #66fcf1; font-size: 18px; margin: 6px 0; }
+        #dino-means { color: #ffffff; font-size: 18px; margin: 6px 0; }
+
+        .chips {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 14px 0;
+            text-align: left;
+        }
+
+        .chip {
+            background: #0b0c10;
+            border: 2px solid #45a29e;
+            border-radius: 14px;
+            padding: 8px 10px;
+            color: #ffffff;
+            font-size: 16px;
+            line-height: 1.3;
+        }
+        .chip b { display: block; color: #ffb703; font-size: 14px; }
+
+        #dino-facts {
+            text-align: left;
+            color: #ffffff;
+            font-size: 18px;
+            line-height: 1.45;
+            padding-left: 26px;
+            margin: 8px 0 14px;
+        }
+        #dino-facts li { margin-bottom: 6px; }
+
+        /* --- REWARDS --- */
+        .trophy-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+
+        .game .trophy {
+            background: #0b0c10;
+            color: #8a9199;
+            border: 2px dashed #45a29e;
+            border-radius: 14px;
+            padding: 6px 2px;
+            font-size: 11px;
+            font-weight: bold;
+            min-height: 76px;
+        }
+
+        .trophy-emoji { display: block; font-size: 30px; filter: grayscale(1); opacity: 0.35; }
+
+        .game .trophy.won { background: #2a2410; color: #ffffff; border: 2px solid #ffb703; }
+        .trophy.won .trophy-emoji { filter: none; opacity: 1; }
+
+        #trophy-info { min-height: 26px; margin-top: 12px; color: #ffffff; font-size: 17px; }
+
+        .reward-line {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            max-width: 520px;
+            margin: 8px auto;
+            padding: 8px 10px;
+            background: #0b0c10;
+            border: 2px dashed #ffb703;
+            border-radius: 14px;
             color: #ffffff;
             font-size: 17px;
         }
+        .reward-art { display: inline-block; width: 70px; flex: none; }
+
+        /* --- LIFE OF A DINO --- */
+        .grow-bar {
+            position: relative;
+            height: 26px;
+            margin: 8px 0;
+            background: #0b0c10;
+            border: 2px solid #45a29e;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        #grow-fill { width: 0; height: 100%; background: linear-gradient(90deg, #7bd957, #ffb703); transition: width 0.3s; }
+
+        #grow-label {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            line-height: 26px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px #000000;
+        }
+
+        /* The field: sky at the top, ground everywhere else */
+        #field {
+            position: relative;
+            height: clamp(330px, 60vh, 540px);
+            border: 4px solid #7bd957;
+            border-radius: 16px;
+            overflow: hidden;
+            background: linear-gradient(#9ad7f5 0%, #c8ecff 24%, #a9d97c 24.5%, #7fbf5a 100%);
+            touch-action: none; /* Sliding a finger here moves the dino, not the page */
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .field-decor { position: absolute; top: 5%; font-size: 46px; pointer-events: none; }
+
+        #life-dino { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; will-change: transform; }
+        #life-dino.blink { animation: blink 0.3s steps(2) infinite; }
+        @keyframes blink { 50% { opacity: 0.25; } }
+
+        .food {
+            position: absolute; left: 0; top: 0; z-index: 2;
+            width: 48px; height: 48px;
+            font-size: 38px; line-height: 48px; text-align: center;
+            pointer-events: none;
+            filter: drop-shadow(1px 3px 2px rgba(0, 0, 0, 0.3));
+        }
+        .food.eaten { opacity: 0; transition: opacity 0.25s; }
+
+        /* Hunters glow red so you can spot them */
+        .hunter { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; will-change: transform; filter: drop-shadow(0 0 7px #ff2a2a); }
+        .hunter.little { filter: none; }
+        .hunter.scared { opacity: 0.7; }
+
+        .warning { position: absolute; z-index: 5; font-size: 34px; pointer-events: none; animation: blink 0.4s steps(2) infinite; }
+
+        #field-msg {
+            position: absolute; top: 8px; left: 50%; z-index: 6;
+            transform: translateX(-50%);
+            width: max-content; max-width: 86%;
+            padding: 6px 14px;
+            background: rgba(11, 12, 16, 0.88);
+            border: 2px solid #ffb703;
+            border-radius: 16px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            pointer-events: none;
+        }
+
+        .game #life-egg {
+            position: absolute; left: 50%; top: 56%; z-index: 3;
+            width: min(220px, 44%);
+            padding: 0;
+            background: none;
+            border: none;
+            transform: translate(-50%, -50%);
+        }
+        #life-egg.wiggle { animation: wiggle 0.3s; }
+        @keyframes wiggle {
+            25% { transform: translate(-50%, -50%) rotate(-8deg); }
+            75% { transform: translate(-50%, -50%) rotate(8deg); }
+        }
+
+        /* The card that pops up over the field between the parts of a life */
+        #life-card {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 10;
+            padding: 10px 16px;
+            background: rgba(11, 12, 16, 0.92);
+            overflow-y: auto;
+            touch-action: pan-y;
+        }
+        #life-card-art { width: min(170px, 38%); margin: 0 auto; }
+        #life-card-title { margin: 4px 0; color: #ffb703; font-size: 22px; font-weight: bold; }
+        #life-card-text { max-width: 620px; margin: 4px auto; color: #ffffff; font-size: 18px; line-height: 1.4; }
+        #life-card-tip { max-width: 620px; margin: 4px auto; color: #66fcf1; font-size: 16px; }
+        #life-card.final #life-card-art { width: min(105px, 26%); }
+        #life-card.final .reward-line { margin: 4px auto; padding: 3px 10px; font-size: 16px; }
+        #life-card.final .reward-art { width: 52px; }
+        #life-card .big-btn { padding: 10px 22px; font-size: 19px; }
 
         /* --- THE ROCKET TRACK --- */
         .track {
@@ -413,6 +623,7 @@
 
         /* While a mission is on, hide the big title to make more room */
         body.playing h1 { display: none; }
+        body.playing .hud { font-size: 17px; }
         body.playing .container { padding-top: 0; }
         body.playing .panel { margin-top: 0; }
 
@@ -420,7 +631,9 @@
         @media (hover: hover) {
             .game .topic-btn:hover { background: #1f2833; transform: scale(1.05); }
             .game .answer-btn:hover:not(:disabled) { background: #1f2833; border-color: #66fcf1; }
-            .game .crew-card:hover { background: #1f2833; }
+            .game .zone-btn:hover { background: #1f2833; transform: scale(1.03); }
+            .game .album-card:hover { transform: scale(1.05); }
+            .game .trophy:hover { border-color: #66fcf1; }
             .game .big-btn:hover { background: #ffc300; }
             .game .plain-btn:hover { background: #1f2833; }
         }
@@ -440,9 +653,10 @@
             font-size: 18px;
         }
 
-        .hatch-emoji {
-            display: block;
-            font-size: 70px;
+        .hatch-art {
+            width: 170px;
+            max-width: 70%;
+            margin: 0 auto;
             animation: pop 0.8s ease-out;
         }
 
@@ -475,7 +689,10 @@
         /* Phones and small screens */
         @media (max-width: 700px) {
             .topic-grid { grid-template-columns: repeat(2, 1fr); }
-            .crew-grid { grid-template-columns: repeat(3, 1fr); }
+            .album-grid { grid-template-columns: repeat(2, 1fr); }
+            .trophy-grid { grid-template-columns: repeat(4, 1fr); }
+            .dino-top { grid-template-columns: 1fr; }
+            .game .zone-btn { font-size: 17px; }
             .answers { grid-template-columns: 1fr; }
             #question-text { font-size: 22px; }
             .stop { width: 24px; font-size: 15px; }
@@ -501,7 +718,7 @@
                  ========================================= -->
             <div id="home-screen">
                 <p>Pick a mission, Commander Luke! Answer 8 questions to fly your rocket.<br>
-                   Every mission you finish hatches a new dino for your crew!</p>
+                   Every game you finish hatches a new dino for your album!</p>
 
                 <a href="index.html" class="nav-button">Back to Mars</a>
 
@@ -512,9 +729,25 @@
                 </div>
 
                 <div class="panel">
-                    <h2>🥚 My Dino Crew</h2>
-                    <div class="crew-grid" id="crew-grid"></div>
-                    <p id="crew-info">Tap a dino to learn about it!</p>
+                    <h2>🦖 Dino Zone</h2>
+                    <div class="zone-grid">
+                        <button class="zone-btn" onclick="showAlbum()">
+                            <span class="zone-art" id="zone-album-art"></span>
+                            📖 Dino Album
+                            <span class="zone-note" id="zone-album-note"></span>
+                        </button>
+                        <button class="zone-btn" onclick="showAlbum('life')">
+                            <span class="zone-art" id="zone-life-art"></span>
+                            🥚 Life of a Dino
+                            <span class="zone-note">Hatch from an egg and grow up!</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h2>🏆 My Rewards</h2>
+                    <div class="trophy-grid" id="trophy-grid"></div>
+                    <p id="trophy-info"></p>
                 </div>
 
                 <button class="plain-btn" id="sound-btn" onclick="toggleSound()">🔊 Sound: ON</button>
@@ -579,13 +812,81 @@
                     <div id="result-stars"></div>
                     <p id="result-score"></p>
                     <div class="hatch-box" id="hatch-box"></div>
+                    <div id="result-trophies"></div>
                     <button class="big-btn" onclick="playAgain()">🔁 Play again</button>
                     <button class="big-btn" onclick="showHome()">🧭 New mission</button>
                 </div>
             </div>
 
+            <!-- =========================================
+                 SCREEN 4: THE DINO ALBUM
+                 ========================================= -->
+            <div id="album-screen" class="hidden">
+                <div class="panel">
+                    <h2 id="album-title"></h2>
+                    <p class="small-note" id="album-note"></p>
+                    <div class="album-grid" id="album-grid"></div>
+                </div>
+                <button class="plain-btn" onclick="showHome()">⬅️ Back home</button>
+            </div>
+
+            <!-- =========================================
+                 SCREEN 5: ONE DINO'S PAGE
+                 ========================================= -->
+            <div id="dino-screen" class="hidden">
+                <div class="panel">
+                    <div class="dino-top">
+                        <div id="dino-art"></div>
+                        <div>
+                            <h2 id="dino-name"></h2>
+                            <p id="dino-say"></p>
+                            <p id="dino-means"></p>
+                        </div>
+                    </div>
+                    <div class="chips" id="dino-chips"></div>
+                    <ul id="dino-facts"></ul>
+                    <button class="big-btn" id="dino-life-btn">🥚 Live this dino's life</button>
+                </div>
+                <button class="plain-btn" onclick="showAlbum()">⬅️ Back to the album</button>
+            </div>
+
+            <!-- =========================================
+                 SCREEN 6: LIFE OF A DINO (the game is in dino-life.js)
+                 ========================================= -->
+            <div id="life-screen" class="hidden">
+                <div class="panel">
+                    <div class="hud">
+                        <span id="life-name"></span>
+                        <span id="life-stage"></span>
+                        <span id="life-hearts"></span>
+                    </div>
+                    <div class="grow-bar"><div id="grow-fill"></div><span id="grow-label"></span></div>
+
+                    <div id="field">
+                        <span class="field-decor" style="left: 6%">🌋</span>
+                        <span class="field-decor" style="left: 46%; font-size: 34px">☁️</span>
+                        <span class="field-decor" style="right: 8%">⛰️</span>
+                        <button id="life-egg" class="hidden" onclick="tapEgg()" aria-label="Tap the egg"></button>
+                        <div id="life-dino" class="hidden"><div id="life-dino-art"></div></div>
+                        <div id="field-msg" class="hidden"></div>
+                        <div id="life-card" class="hidden">
+                            <div id="life-card-art"></div>
+                            <p id="life-card-title"></p>
+                            <p id="life-card-text"></p>
+                            <p id="life-card-tip"></p>
+                            <div id="life-card-extra"></div>
+                            <div id="life-card-buttons"></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="plain-btn" onclick="quitLife()">⬅️ Quit</button>
+            </div>
+
         </div>
     </div>
+
+    <!-- All the dino facts and dino drawings live in this file -->
+    <script src="dino-album.js"></script>
 
     <script>
         // =========================================
@@ -772,22 +1073,31 @@
         };
 
         // =========================================
-        // 3. THE DINO CREW (one hatches after every mission)
-        // "tint" changes the color of the emoji.
+        // 3. THE DINOS
+        // The list of dinos (called DINOS) is in the file dino-album.js.
+        // One new dino hatches every time you finish a game.
         // =========================================
-        const DINOS = [
-            { id: "trex",    name: "T. rex",          emoji: "🦖", tint: 0,   fact: "Tyrannosaurus rex means 'tyrant lizard king.' Its bite was one of the strongest of any land animal ever." },
-            { id: "trike",   name: "Triceratops",     emoji: "🦕", tint: 300, fact: "Triceratops had three horns and a giant frill. Its skull could be 8 feet long!" },
-            { id: "stego",   name: "Stegosaurus",     emoji: "🦕", tint: 60,  fact: "Stegosaurus was as big as a bus, but its brain was only about the size of a lime." },
-            { id: "raptor",  name: "Velociraptor",    emoji: "🦖", tint: 200, fact: "Velociraptor means 'speedy thief.' It was the size of a turkey and had feathers." },
-            { id: "brachio", name: "Brachiosaurus",   emoji: "🦕", tint: 0,   fact: "Brachiosaurus had front legs longer than its back legs, so its back sloped like a slide." },
-            { id: "ankylo",  name: "Ankylosaurus",    emoji: "🦕", tint: 240, fact: "Ankylosaurus was built like a tank, with bony armor and a club on its tail." },
-            { id: "spino",   name: "Spinosaurus",     emoji: "🦖", tint: 270, fact: "Spinosaurus was longer than T. rex. The sail on its back was as tall as a grown-up." },
-            { id: "diplo",   name: "Diplodocus",      emoji: "🦕", tint: 150, fact: "Diplodocus was longer than two school buses. It may have cracked its tail like a whip." },
-            { id: "para",    name: "Parasaurolophus", emoji: "🦖", tint: 100, fact: "Parasaurolophus had a long hollow crest on its head. It may have used it to honk like a trumpet." },
-            { id: "pachy",   name: "Pachycephalosaurus", emoji: "🦖", tint: 320, fact: "Pachycephalosaurus means 'thick-headed lizard.' The bone on top of its head was about 9 inches thick!" },
-            { id: "allo",    name: "Allosaurus",      emoji: "🦖", tint: 45,  fact: "Allosaurus was a top hunter in the Jurassic, millions of years before T. rex was around." },
-            { id: "micro",   name: "Microraptor",     emoji: "🦖", tint: 180, fact: "Microraptor was the size of a crow and had four wings. Its feathers were shiny black." }
+
+        // =========================================
+        // 3b. REWARDS
+        // "won" checks your saved game to see if you earned the reward.
+        // LUKE: you can invent your own rewards here!
+        // =========================================
+        const TROPHIES = [
+            { id: "first",    emoji: "🚀", name: "First Flight",      how: "Finish your first mission.",                   won: s => s.missions >= 1 },
+            { id: "perfect",  emoji: "🌟", name: "Perfect Landing",   how: "Get 3 stars on a mission.",                    won: s => Object.values(s.stars).some(n => n >= 3) },
+            { id: "streak",   emoji: "🔥", name: "On Fire",           how: "Get 8 answers right in a row.",                won: s => s.bestStreak >= 8 },
+            { id: "brain",    emoji: "🧠", name: "Big Brain",         how: "Answer 100 questions right.",                  won: s => s.correct >= 100 },
+            { id: "ten",      emoji: "🎒", name: "Mission Master",    how: "Finish 10 missions.",                          won: s => s.missions >= 10 },
+            { id: "math",     emoji: "🧮", name: "Math Commander",    how: "Reach math level Commander.",                  won: s => s.mathLevel >= 5 },
+            { id: "allstars", emoji: "🏆", name: "Star Commander",    how: "Get 3 stars on every mission.",                won: s => TOPICS.every(t => (s.stars[t.id] || 0) >= 3) },
+            { id: "hatch5",   emoji: "🥚", name: "Egg Hatcher",       how: "Hatch 5 dinos.",                               won: s => s.crew.length >= 5 },
+            { id: "album",    emoji: "📖", name: "Full Album",        how: "Hatch every dino in the album.",               won: s => s.crew.length >= DINOS.length },
+            { id: "grown",    emoji: "🦕", name: "All Grown Up",      how: "Live a whole dino life.",                      won: s => Object.keys(s.lives).length >= 1 },
+            { id: "plants",   emoji: "🌿", name: "Leaf Muncher",      how: "Grow up as a plant-eater.",                    won: s => Object.keys(s.lives).some(id => dinoById(id) && dinoById(id).diet === "plants") },
+            { id: "meat",     emoji: "🍖", name: "Top Hunter",        how: "Grow up as a meat-eater.",                     won: s => Object.keys(s.lives).some(id => dinoById(id) && dinoById(id).diet === "meat") },
+            { id: "safe",     emoji: "❤️", name: "Untouchable",       how: "Live a whole dino life without losing a heart.", won: s => s.cleanLives >= 1 },
+            { id: "five",     emoji: "👑", name: "King of the Dinos", how: "Live the lives of 5 different dinos.",         won: s => Object.keys(s.lives).length >= 5 }
         ];
 
         // Things the game says after an answer
@@ -802,14 +1112,23 @@
         const SAVE_KEY = "luke-brain-blast-v1";
 
         function blankSave() {
-            return { stars: {}, crew: [], seen: {}, mathLevel: 2, sound: true };
+            return {
+                stars: {}, crew: [], seen: {}, mathLevel: 2, sound: true,
+                // Things the game counts so it can give out rewards
+                missions: 0, correct: 0, bestStreak: 0, lives: {}, cleanLives: 0, trophies: []
+            };
         }
 
         function loadSave() {
             let data = blankSave();
             try {
                 const raw = localStorage.getItem(SAVE_KEY);
-                if (raw) data = Object.assign(data, JSON.parse(raw));
+                if (raw) {
+                    const old = JSON.parse(raw);
+                    data = Object.assign(data, old);
+                    // Games saved before rewards were added: every dino came from one finished mission
+                    if (old.missions === undefined) data.missions = data.crew.length;
+                }
             } catch (e) { /* If saving is turned off, the game still works */ }
             return data;
         }
@@ -847,14 +1166,17 @@
         }
 
         function showScreen(name) {
-            ["home", "quiz", "result"].forEach(s => {
+            ["home", "quiz", "result", "album", "dino", "life"].forEach(s => {
                 $(s + "-screen").classList.toggle("hidden", s !== name);
             });
-            document.body.classList.toggle("playing", name === "quiz");
+            document.body.classList.toggle("playing", name === "quiz" || name === "life");
             window.scrollTo(0, 0);
         }
 
         function topicById(id) { return TOPICS.find(t => t.id === id); }
+
+        // "An Allosaurus" but "a Triceratops"
+        function aOrAn(word) { return /^[AEIOU]/i.test(word) ? "an" : "a"; }
 
         // Makes 3 stars, with the ones not earned yet faded out
         function starString(count) {
@@ -922,26 +1244,14 @@
             $("star-total").innerText = "⭐ Stars: " + total + " out of " + (TOPICS.length * 3) +
                 "   •   🔢 Math level: " + MATH_LEVEL_NAMES[save.mathLevel];
 
-            // Dino crew
-            const crew = $("crew-grid");
-            crew.innerHTML = "";
-            DINOS.forEach(dino => {
-                const have = save.crew.includes(dino.id);
-                const card = document.createElement("button");
-                card.className = "crew-card" + (have ? "" : " locked");
-                if (have) {
-                    card.innerHTML = '<span class="crew-emoji" style="filter: hue-rotate(' + dino.tint + 'deg)">' +
-                                     dino.emoji + "</span>" + dino.name;
-                    card.onclick = () => { $("crew-info").innerText = dino.name + ": " + dino.fact; };
-                } else {
-                    card.innerHTML = '<span class="crew-emoji">🥚</span>???';
-                    card.onclick = () => { $("crew-info").innerText = "Finish a mission to hatch this egg!"; };
-                }
-                crew.appendChild(card);
-            });
-            $("crew-info").innerText = save.crew.length === DINOS.length
-                ? "You hatched the WHOLE crew! Tap a dino to learn about it."
-                : "Dinos hatched: " + save.crew.length + " out of " + DINOS.length + ". Tap a dino to learn about it!";
+            // Dino Zone buttons
+            const newest = save.crew.length ? dinoById(save.crew[save.crew.length - 1]) : DINOS[0];
+            $("zone-album-art").innerHTML = dinoSvg(newest);
+            $("zone-album-art").style.filter = save.crew.length ? "" : "brightness(0) invert(0.3)";
+            $("zone-album-note").innerText = save.crew.length + " of " + DINOS.length + " dinos hatched";
+            $("zone-life-art").innerHTML = eggSvg(newest, 2);
+
+            drawTrophies();
 
             $("sound-btn").innerText = save.sound ? "🔊 Sound: ON" : "🔇 Sound: OFF";
         }
@@ -953,7 +1263,7 @@
         }
 
         function startOver() {
-            if (!confirm("Erase ALL your stars and dinos and start over?")) return;
+            if (!confirm("Erase ALL your stars, dinos, and rewards and start over?")) return;
             save = blankSave();
             storeSave();
             drawHome();
@@ -1020,6 +1330,7 @@
                 streak: 0,
                 bestStreak: 0,
                 mathRun: 0,       // Math answers right in a row (for leveling up)
+                trophies: [],     // Rewards won during this mission
                 locked: false
             };
             storeSave();
@@ -1102,6 +1413,8 @@
                 game.streak++;
                 game.bestStreak = Math.max(game.bestStreak, game.streak);
                 if (!current.missed) game.firstTry++;
+                save.correct++;
+                save.bestStreak = Math.max(save.bestStreak, game.streak);
 
                 // Light up the stop the rocket just reached
                 const stop = $("stops").children[game.done];
@@ -1117,6 +1430,10 @@
                         extra = " ⬆️ Math level up: " + MATH_LEVEL_NAMES[save.mathLevel] + "!";
                     }
                 }
+                // Did that answer win a reward?
+                const won = winTrophies();
+                game.trophies = game.trophies.concat(won);
+                if (won.length) extra += " 🏆 New reward: " + won.map(t => t.name).join(", ") + "!";
                 playNotes([[523, 0, 0.12], [784, 0.12, 0.2]]);
             } else {
                 button.classList.add("wrong");
@@ -1174,10 +1491,10 @@
 
             save.stars[game.topicId] = Math.max(save.stars[game.topicId] || 0, stars);
 
-            // Hatch a new dino if there are any eggs left
-            const eggs = DINOS.filter(d => !save.crew.includes(d.id));
-            const hatched = eggs.length > 0 ? pick(eggs) : null;
-            if (hatched) save.crew.push(hatched.id);
+            // Rewards: a new dino hatches, and maybe some trophies too
+            save.missions++;
+            const hatched = hatchDino();
+            const trophies = game.trophies.concat(winTrophies());
             storeSave();
 
             const titles = ["", "Mission complete! 🛬", "Great flying, Commander! 🧑‍🚀", "PERFECT LANDING! 🏆"];
@@ -1188,15 +1505,15 @@
 
             const box = $("hatch-box");
             if (hatched) {
-                box.innerHTML = '<span class="hatch-emoji" style="filter: hue-rotate(' + hatched.tint + 'deg)">' +
-                                hatched.emoji + "</span>";
+                box.innerHTML = '<div class="hatch-art">' + dinoSvg(hatched) + "</div>";
                 const text = document.createElement("div");
-                const aOrAn = /^[AEIOU]/.test(hatched.name) ? "An " : "A ";
-                text.innerText = "🥚 CRACK! " + aOrAn + hatched.name + " hatched and joined your crew! " + hatched.fact;
+                text.innerText = "🥚 CRACK! " + (aOrAn(hatched.name) === "an" ? "An " : "A ") + hatched.name +
+                                 " hatched! Find it in your Dino Album. " + hatched.facts[0];
                 box.appendChild(text);
             } else {
-                box.innerText = "🦖 Your whole dino crew is cheering for you! Can you get 3 stars on every mission?";
+                box.innerText = "🦖 Every dino in your album is cheering for you! Can you get 3 stars on every mission?";
             }
+            $("result-trophies").innerHTML = trophyLines(trophies);
 
             showScreen("result");
             playNotes([[523, 0, 0.15], [659, 0.15, 0.15], [784, 0.3, 0.15], [1047, 0.45, 0.4]]);
@@ -1215,6 +1532,127 @@
                 document.body.appendChild(piece);
                 setTimeout(() => piece.remove(), 4500);
             }
+        }
+
+        // =========================================
+        // 9b. HATCHING DINOS AND WINNING REWARDS
+        // =========================================
+
+        // Hatches one new dino, if there are any eggs left. Gives back the dino (or nothing).
+        function hatchDino() {
+            const eggs = DINOS.filter(d => !save.crew.includes(d.id));
+            if (eggs.length === 0) return null;
+            const dino = pick(eggs);
+            save.crew.push(dino.id);
+            return dino;
+        }
+
+        // Checks every reward and gives back a list of the ones that were JUST won
+        function winTrophies() {
+            const fresh = TROPHIES.filter(t => !save.trophies.includes(t.id) && t.won(save));
+            fresh.forEach(t => save.trophies.push(t.id));
+            if (fresh.length) storeSave();
+            return fresh;
+        }
+
+        // Little boxes that say "New reward!"
+        function trophyLines(list) {
+            return list.map(t => '<div class="reward-line">' + t.emoji + " New reward: " + t.name + "!</div>").join("");
+        }
+
+        function drawTrophies(justWon) {
+            const grid = $("trophy-grid");
+            grid.innerHTML = "";
+            TROPHIES.forEach(trophy => {
+                const won = save.trophies.includes(trophy.id);
+                const btn = document.createElement("button");
+                btn.className = "trophy" + (won ? " won" : "");
+                btn.innerHTML = '<span class="trophy-emoji">' + trophy.emoji + "</span>" + trophy.name;
+                btn.onclick = () => {
+                    $("trophy-info").innerText = trophy.emoji + " " + trophy.name + ": " + trophy.how + (won ? " ✅ You won it!" : "");
+                };
+                grid.appendChild(btn);
+            });
+            $("trophy-info").innerText = justWon && justWon.length
+                ? "🏆 You already earned: " + justWon.map(t => t.name).join(", ") + "!"
+                : "Rewards won: " + save.trophies.length + " of " + TROPHIES.length + ". Tap one to see how to win it!";
+        }
+
+        // =========================================
+        // 9c. THE DINO ALBUM
+        // =========================================
+        let albumMode = "album";     // "album" = look at dinos, "life" = pick a dino to play as
+
+        function showAlbum(mode) {
+            albumMode = mode === "life" ? "life" : "album";
+            game = null;
+            const picking = albumMode === "life";
+            $("album-title").innerText = picking ? "🥚 Whose life will you live?" : "📖 Dino Album";
+            $("album-note").innerText = save.crew.length === 0
+                ? "No dinos yet! Finish a mission to hatch your first one."
+                : picking ? "Tap a dino. You will hatch from an egg and grow up!"
+                : save.crew.length + " of " + DINOS.length + " hatched. Tap a dino to learn about it! A crown 👑 means you lived its whole life.";
+
+            const grid = $("album-grid");
+            grid.innerHTML = "";
+            DINOS.forEach(dino => {
+                const have = save.crew.includes(dino.id);
+                const card = document.createElement("button");
+                card.className = "album-card" + (have ? "" : " locked");
+                card.innerHTML = dinoSvg(dino) + (have ? dino.name : "???") +
+                                 (save.lives[dino.id] ? '<span class="album-crown">👑</span>' : "");
+                card.onclick = () => {
+                    if (!have) {
+                        $("album-note").innerText = "🥚 That one hasn't hatched yet. Finish a mission or a dino life to hatch a new dino!";
+                    } else if (picking) {
+                        startLife(dino.id);
+                    } else {
+                        showDino(dino.id);
+                    }
+                };
+                grid.appendChild(card);
+            });
+            showScreen("album");
+        }
+
+        // One dino's own page, with all its facts
+        function showDino(id) {
+            const dino = dinoById(id);
+            $("dino-art").innerHTML = dinoSvg(dino);
+            $("dino-name").innerText = dino.fullName + (save.lives[id] ? " 👑" : "");
+            $("dino-say").innerText = "🗣️ Say it: " + dino.say;
+            $("dino-means").innerText = "Its name means \u201C" + dino.means + ".\u201D";
+
+            const chips = [
+                [dino.diet === "plants" ? "🌿 It ate" : "🍖 It ate", dino.diet === "plants" ? "Plants (a herbivore)" : "Meat (a carnivore)"],
+                ["📏 How long", dino.long + ", " + dino.big],
+                ["⚖️ How heavy", dino.heavy],
+                ["⏳ When it lived", dino.when],
+                ["🌎 Where", dino.where],
+                ["🛡️ When a hunter comes", dino.grownUp.kind === "top" ? "Grown-ups were too big to hunt"
+                                         : dino.grownUp.kind === "armed" ? "It fights back with its " + dino.grownUp.with
+                                         : "It has to run or hide"]
+            ];
+            $("dino-chips").innerHTML = "";
+            chips.forEach(chip => {
+                const box = document.createElement("div");
+                box.className = "chip";
+                const label = document.createElement("b");
+                label.innerText = chip[0];
+                box.appendChild(label);
+                box.appendChild(document.createTextNode(chip[1]));
+                $("dino-chips").appendChild(box);
+            });
+
+            $("dino-facts").innerHTML = "";
+            dino.facts.concat(dino.life).forEach(fact => {
+                const item = document.createElement("li");
+                item.innerText = fact;
+                $("dino-facts").appendChild(item);
+            });
+
+            $("dino-life-btn").onclick = () => startLife(id);
+            showScreen("dino");
         }
 
         // =========================================
@@ -1575,6 +2013,11 @@
         // =========================================
         setUpPad();
         drawHome();
+        // If you earned rewards before rewards were invented, you get them now
+        drawTrophies(winTrophies());
     </script>
+
+    <!-- The Life of a Dino game lives in this file -->
+    <script src="dino-life.js"></script>
 </body>
 </html>
